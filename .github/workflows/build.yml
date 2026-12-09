@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,3 +35,14 @@ jobs:
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
+
+      - name: Publish jar to the "latest" release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Power Ascension (latest build)
+          body: Download the .jar below and put it in your mods folder (Fabric 1.21.11 + Fabric API).
+          prerelease: false
+          make_latest: true
+          files: build/libs/power-ascension-*[0-9].jar
