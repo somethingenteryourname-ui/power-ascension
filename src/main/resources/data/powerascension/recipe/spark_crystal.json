@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XSX",
+    "SYS",
+    "XSX"
+  ],
+  "key": {
+    "X": "minecraft:copper_block",
+    "S": "powerascension:power_shard",
+    "Y": "minecraft:lightning_rod"
+  },
+  "result": {
+    "id": "powerascension:spark_crystal",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XSX",
+    "SCS",
+    "XYX"
+  ],
+  "key": {
+    "X": "minecraft:prismarine_crystals",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:heart_of_the_sea"
+  },
+  "result": {
+    "id": "powerascension:tide_crystal",
+    "count": 1
+  }
+}

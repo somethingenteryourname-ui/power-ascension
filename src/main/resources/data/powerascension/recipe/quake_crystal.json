@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XCX",
+    "SYS",
+    "XCX"
+  ],
+  "key": {
+    "X": "minecraft:tnt",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:anvil"
+  },
+  "result": {
+    "id": "powerascension:quake_crystal",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SGS",
+    "GBG",
+    "SGS"
+  ],
+  "key": {
+    "S": "powerascension:power_shard",
+    "G": "minecraft:gold_block",
+    "B": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "powerascension:infused_core",
+    "count": 1
+  }
+}

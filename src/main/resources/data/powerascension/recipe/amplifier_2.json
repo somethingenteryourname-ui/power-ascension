@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "EDE",
+    "SCS"
+  ],
+  "key": {
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "E": "minecraft:emerald_block",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "powerascension:amplifier_2",
+    "count": 1
+  }
+}

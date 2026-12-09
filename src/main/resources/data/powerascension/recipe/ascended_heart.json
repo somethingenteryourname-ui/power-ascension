@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "INI",
+    "CIC"
+  ],
+  "key": {
+    "C": "powerascension:infused_core",
+    "I": "minecraft:netherite_ingot",
+    "N": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "powerascension:ascended_heart",
+    "count": 1
+  }
+}

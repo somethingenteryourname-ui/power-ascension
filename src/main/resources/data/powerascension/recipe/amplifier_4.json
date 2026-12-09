@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ENE",
+    "HDH",
+    "ENE"
+  ],
+  "key": {
+    "E": "minecraft:echo_shard",
+    "N": "minecraft:nether_star",
+    "H": "powerascension:ascended_heart",
+    "D": "minecraft:netherite_block"
+  },
+  "result": {
+    "id": "powerascension:amplifier_4",
+    "count": 1
+  }
+}

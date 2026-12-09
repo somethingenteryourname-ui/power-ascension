@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XSX",
+    "SCS",
+    "XYX"
+  ],
+  "key": {
+    "X": "minecraft:ender_pearl",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:ender_eye"
+  },
+  "result": {
+    "id": "powerascension:blink_crystal",
+    "count": 1
+  }
+}

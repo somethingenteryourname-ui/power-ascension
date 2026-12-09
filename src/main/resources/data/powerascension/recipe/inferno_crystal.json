@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XCX",
+    "SYS",
+    "XCX"
+  ],
+  "key": {
+    "X": "minecraft:blaze_rod",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:ghast_tear"
+  },
+  "result": {
+    "id": "powerascension:inferno_crystal",
+    "count": 1
+  }
+}

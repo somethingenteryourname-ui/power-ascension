@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XSX",
+    "SYS",
+    "XSX"
+  ],
+  "key": {
+    "X": "minecraft:iron_ingot",
+    "S": "powerascension:power_shard",
+    "Y": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "powerascension:stoneskin_crystal",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XHX",
+    "SYS",
+    "XSX"
+  ],
+  "key": {
+    "X": "minecraft:crying_obsidian",
+    "S": "powerascension:power_shard",
+    "H": "powerascension:ascended_heart",
+    "Y": "minecraft:dragon_breath"
+  },
+  "result": {
+    "id": "powerascension:void_crystal",
+    "count": 1
+  }
+}

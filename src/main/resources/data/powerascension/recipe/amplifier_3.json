@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NCN",
+    "CDC",
+    "NCN"
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "C": "powerascension:infused_core",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "powerascension:amplifier_3",
+    "count": 1
+  }
+}

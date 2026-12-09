@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XHX",
+    "SYS",
+    "XSX"
+  ],
+  "key": {
+    "X": "minecraft:iron_block",
+    "S": "powerascension:power_shard",
+    "H": "powerascension:ascended_heart",
+    "Y": "minecraft:heavy_core"
+  },
+  "result": {
+    "id": "powerascension:titan_crystal",
+    "count": 1
+  }
+}

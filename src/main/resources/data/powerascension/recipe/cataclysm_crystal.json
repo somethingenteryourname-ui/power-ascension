@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XNX",
+    "YSY",
+    "XNX"
+  ],
+  "key": {
+    "X": "minecraft:fire_charge",
+    "N": "minecraft:nether_star",
+    "S": "powerascension:cosmic_singularity",
+    "Y": "minecraft:netherite_block"
+  },
+  "result": {
+    "id": "powerascension:cataclysm_crystal",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XSX",
+    "SYS",
+    "XSX"
+  ],
+  "key": {
+    "X": "minecraft:feather",
+    "S": "powerascension:power_shard",
+    "Y": "minecraft:breeze_rod"
+  },
+  "result": {
+    "id": "powerascension:gale_crystal",
+    "count": 1
+  }
+}

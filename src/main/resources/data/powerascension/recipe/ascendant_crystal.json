@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XNX",
+    "YSY",
+    "XNX"
+  ],
+  "key": {
+    "X": "minecraft:totem_of_undying",
+    "N": "minecraft:nether_star",
+    "S": "powerascension:cosmic_singularity",
+    "Y": "minecraft:beacon"
+  },
+  "result": {
+    "id": "powerascension:ascendant_crystal",
+    "count": 1
+  }
+}

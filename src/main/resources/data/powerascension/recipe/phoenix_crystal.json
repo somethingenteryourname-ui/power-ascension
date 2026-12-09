@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XHX",
+    "SYS",
+    "XSX"
+  ],
+  "key": {
+    "X": "minecraft:blaze_rod",
+    "S": "powerascension:power_shard",
+    "H": "powerascension:ascended_heart",
+    "Y": "minecraft:elytra"
+  },
+  "result": {
+    "id": "powerascension:phoenix_crystal",
+    "count": 1
+  }
+}

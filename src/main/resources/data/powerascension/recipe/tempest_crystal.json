@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XCX",
+    "SYS",
+    "XCX"
+  ],
+  "key": {
+    "X": "minecraft:lightning_rod",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:trident"
+  },
+  "result": {
+    "id": "powerascension:tempest_crystal",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "SDS",
+    "LSL"
+  ],
+  "key": {
+    "L": "minecraft:lapis_block",
+    "S": "powerascension:power_shard",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "powerascension:amplifier_1",
+    "count": 1
+  }
+}
