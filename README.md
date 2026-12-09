@@ -27,6 +27,10 @@ The panel in the bottom-left shows your selected power, its level (stars) and bo
 * **Level up (1 to 5):** select the power, then right-click a **Power Amplifier**. Amplifier I takes a power from level 1 to 2, II from 2 to 3, III from 3 to 4, IV from 4 to 5. Each level gives about +25% damage, +12% range, +15% duration and -8% cooldown.
 * **All recipes show up in your recipe book** as soon as you join.
 
+## Recipe pictures
+
+See the [recipes](recipes) folder for a picture of every recipe, grouped by tier.
+
 ## Crafting materials
 
 
