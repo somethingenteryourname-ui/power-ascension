@@ -75,6 +75,11 @@ public class PowerFxGameTest implements FabricClientGameTest {
 
     private static void showcase(ClientGameTestContext ctx, TestSingleplayerContext sp, int x, String power, int slot,
                                  Perspective view, int husks, String name, int... shots) {
+        // start each showcase clean: stop effects still running from the last one
+        sp.getServer().runOnServer(server -> {
+            dev.powerascension.util.Scheduler.clear();
+            dev.powerascension.fx.Vfx.clearAll();
+        });
         grantLevel(sp, power, 5, 0);
         place(sp, x, 0, shotPitch);
         sp.getClientWorld().waitForChunksRender();

@@ -659,7 +659,7 @@ final class AscendantPower {
             Vec3d p = c.p().getEntityPos();
             double yaw = Math.toRadians(c.p().getBodyYaw());
             Vec3d fwd = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
-            return p.add(0, c.p().getHeight() * 0.75, 0).subtract(fwd.multiply(0.3));
+            return p.add(0, c.p().getHeight() * 0.72, 0).subtract(fwd.multiply(0.55));
         }
 
         void update(int age) {
