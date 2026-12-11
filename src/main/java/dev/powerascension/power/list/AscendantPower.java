@@ -398,16 +398,19 @@ final class AscendantPower {
             float len = (float) start.distanceTo(end);
             Vec3d dir = end.subtract(start).normalize();
             Quaternionf q = new Quaternionf().rotationTo(0, 1, 0, (float) dir.x, (float) dir.y, (float) dir.z);
-            Vector3f mid = new Vector3f((float) dir.x, (float) dir.y, (float) dir.z).mul(len / 2f);
+            Vec3d middle = start.add(end).multiply(0.5);
             float pulse = 1f + (float) Math.sin(t * 0.8) * 0.12f;
             float startUp = Math.min(1f, t / 5f);
             float outer = 4.2f * pulse * startUp, core = 1.5f * pulse * startUp;
             for (int i = 0; i < beam.length; i++) {
-                Vfx.moveTo(beam[i], start);
+                Vfx.moveTo(beam[i], middle);
                 float wdt = i < 2 ? outer : core;
                 Quaternionf rot = new Quaternionf(q).rotateY(i % 2 == 0 ? 0f : (float) (Math.PI / 2));
-                Vfx.set(beam[i], mid, rot, new Vector3f(wdt, len, wdt), 1);
+                Vfx.scaleTo(beam[i], new Vector3f(wdt, len, wdt), rot, 1);
             }
+            // a solid core of light particles along the beam
+            Fx.line(c.w(), Fx.dust(WHITE, 2.4f), start, end, 0.4, 1, 0.05);
+            Fx.line(c.w(), Fx.dust(GOLD, 3.0f), start, end, 0.5, 2, 0.35);
             Vfx.moveTo(impact, end);
             Vfx.moveTo(impactCore, end);
             if (t % 2 == 0) {
