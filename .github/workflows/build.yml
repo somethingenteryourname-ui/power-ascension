@@ -68,7 +68,7 @@ jobs:
       - name: Run the game and take screenshots
         run: |
           mkdir -p run && echo "eula=true" > run/eula.txt
-          timeout 1200 gradle runFxTest --stacktrace
+          timeout 1500 gradle runFxTest --stacktrace
         continue-on-error: true
 
       - name: Publish screenshots to the fx-test branch

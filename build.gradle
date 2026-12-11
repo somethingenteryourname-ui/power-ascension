@@ -50,6 +50,8 @@ configurations {
 
 dependencies {
     fxTestMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // the client gametest module is not inside the fabric-api jar; this is the build that matches 0.140.0+1.21.11
+    fxTestMods "net.fabricmc.fabric-api:fabric-client-gametest-api-v1:4.3.5+bfe9fcf43e"
 }
 
 tasks.register('runFxTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
