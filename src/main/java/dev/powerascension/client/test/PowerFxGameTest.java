@@ -54,8 +54,13 @@ public class PowerFxGameTest implements FabricClientGameTest {
             sp.getServer().runCommand("weather clear");
             sp.getServer().runCommand("gamemode creative @a");
             sp.getServer().runOnServer(server -> PowerManager.toggleNoCooldown(player(server)));
+            grant(sp, "ember");
+            ctx.waitTicks(5);
+            ctx.setScreen(() -> null);
             place(sp, 0, 10);
             ctx.waitTicks(10);
+            ctx.setScreen(() -> null);
+            ctx.waitTicks(2);
 
             // 0. probe: raw effect sprites in front of the camera + a vanilla item display to compare
             sp.getServer().runOnServer(server -> {
