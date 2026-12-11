@@ -153,7 +153,6 @@ Power Shard | Moss Block | Power Shard
 Bone Block | Power Shard | Bone Block
 ```
 
-
 ### Adept (uses an Infused Core)
 
 **Blink** - Fold space and step through it.  
@@ -210,101 +209,6 @@ Prismarine Crystals | Power Shard | Prismarine Crystals
 Power Shard | Infused Core | Power Shard
 Prismarine Crystals | Heart Of The Sea | Prismarine Crystals
 ```
-
-
-### Legendary (uses an Ascended Heart)
-
-**Void Rift** - Tear a hole in reality. Very destructive!  
-- **R: Black Hole** (30s) - Open a black hole that drags in mobs, items and blocks, then implodes.  
-- **G: Void Step** (8s) - Phase through walls: teleport up to 48 blocks ahead.
-
-**Void Rift Crystal recipe**
-```
-Crying Obsidian | Ascended Heart | Crying Obsidian
-Power Shard | Dragon Breath | Power Shard
-Crying Obsidian | Power Shard | Crying Obsidian
-```
-
-**Solar** - The burning light of the sun. Melts blocks!  
-- **R: Solar Beam** (25s) - Charge up, then fire a huge laser that follows your aim and melts through blocks.  
-- **G: Sunflare** (20s) - A blinding flash: enemies are blinded and marked, undead burst into flames.
-
-**Solar Crystal recipe**
-```
-Gold Block | Ascended Heart | Gold Block
-Power Shard | Beacon | Power Shard
-Gold Block | Power Shard | Gold Block
-```
-
-**Phoenix** - Wings of fire and life after death.  
-- **R: Wings of Fire** (45s) - Grow burning wings and fly freely for a while.  
-- **G: Rebirth** (90s) - For a minute, if you would die you burst back to life in a fire nova.
-
-**Phoenix Crystal recipe**
-```
-Blaze Rod | Ascended Heart | Blaze Rod
-Power Shard | Elytra | Power Shard
-Blaze Rod | Power Shard | Blaze Rod
-```
-
-**Chronos** - Master of time.  
-- **R: Time Stop** (35s) - Freeze every enemy and arrow around you in time.  
-- **G: Haste of Ages** (45s) - Move, mine and fight at unnatural speed.
-
-**Chronos Crystal recipe**
-```
-Clock | Ascended Heart | Clock
-Power Shard | Recovery Compass | Power Shard
-Clock | Power Shard | Clock
-```
-
-**Titan** - Grow into a giant.  
-- **R: Titan Form** (60s) - Grow huge: more hearts, more damage, longer reach, climb blocks.  
-- **G: Titan Stomp** (10s) - Stomp with crushing force. Much stronger in Titan Form.
-
-**Titan Crystal recipe**
-```
-Iron Block | Ascended Heart | Iron Block
-Power Shard | Heavy Core | Power Shard
-Iron Block | Power Shard | Iron Block
-```
-
-
-### Mythic (uses a Cosmic Singularity + 2 Nether Stars)
-
-**Supernova** - Become a dying star. Wipes out everything around you!  
-- **R: Supernova** (30s) - Rise up, charge the power of a star and detonate. Enormous blast, you take no damage.  
-- **G: Star Aegis** (20s) - A star-shield bubble: massive protection, orbiting stars fire beams and reflect arrows.
-
-**Supernova Crystal recipe**
-```
-End Crystal | Nether Star | End Crystal
-Netherite Block | Cosmic Singularity | Netherite Block
-End Crystal | Nether Star | End Crystal
-```
-
-**Cataclysm** - Rain fire from the sky. Wrecks the land!  
-- **R: Meteor Storm** (25s) - Darken the sky and rain flaming meteors on your target, ending with one giant extinction meteor.  
-- **G: Earth Rend** (12s) - Split the earth: a glowing fissure races forward, erupting in explosions and pillars of fire.
-
-**Cataclysm Crystal recipe**
-```
-Fire Charge | Nether Star | Fire Charge
-Netherite Block | Cosmic Singularity | Netherite Block
-Fire Charge | Nether Star | Fire Charge
-```
-
-**Ascendant** - Become a god for a while.  
-- **R: Ascension** (45s) - Descend in a pillar of light: golden wings, a halo, flight and godlike strength. Smites monsters near you.  
-- **G: Judgment** (15s) - Pillars of holy light and lightning smite every monster in a huge area.
-
-**Ascendant Crystal recipe**
-```
-Totem Of Undying | Nether Star | Totem Of Undying
-Beacon | Cosmic Singularity | Beacon
-Totem Of Undying | Nether Star | Totem Of Undying
-```
-
 
 ### Master (uses 2 Infused Cores)
 
@@ -374,6 +278,97 @@ Power Shard | End Crystal | Power Shard
 Shulker Shell | Infused Core | Shulker Shell
 ```
 
+### Legendary (uses an Ascended Heart)
+
+**Void Rift** - Tear a hole in reality. Very destructive!  
+- **R: Black Hole** (30s) - Open a black hole that drags in mobs, items and blocks, then implodes.  
+- **G: Void Step** (8s) - Phase through walls: teleport up to 48 blocks ahead.
+
+**Void Rift Crystal recipe**
+```
+Crying Obsidian | Ascended Heart | Crying Obsidian
+Power Shard | Dragon Breath | Power Shard
+Crying Obsidian | Power Shard | Crying Obsidian
+```
+
+**Solar** - The burning light of the sun. Melts blocks!  
+- **R: Solar Beam** (25s) - Charge up, then fire a huge laser that follows your aim and melts through blocks.  
+- **G: Sunflare** (20s) - A blinding flash: enemies are blinded and marked, undead burst into flames.
+
+**Solar Crystal recipe**
+```
+Gold Block | Ascended Heart | Gold Block
+Power Shard | Beacon | Power Shard
+Gold Block | Power Shard | Gold Block
+```
+
+**Phoenix** - Wings of fire and life after death.  
+- **R: Wings of Fire** (45s) - Grow burning wings and fly freely for a while.  
+- **G: Rebirth** (90s) - For a minute, if you would die you burst back to life in a fire nova.
+
+**Phoenix Crystal recipe**
+```
+Blaze Rod | Ascended Heart | Blaze Rod
+Power Shard | Elytra | Power Shard
+Blaze Rod | Power Shard | Blaze Rod
+```
+
+**Chronos** - Master of time.  
+- **R: Time Stop** (35s) - Freeze every enemy and arrow around you in time.  
+- **G: Haste of Ages** (45s) - Move, mine and fight at unnatural speed.
+
+**Chronos Crystal recipe**
+```
+Clock | Ascended Heart | Clock
+Power Shard | Recovery Compass | Power Shard
+Clock | Power Shard | Clock
+```
+
+**Titan** - Grow into a giant.  
+- **R: Titan Form** (60s) - Grow huge: more hearts, more damage, longer reach, climb blocks.  
+- **G: Titan Stomp** (10s) - Stomp with crushing force. Much stronger in Titan Form.
+
+**Titan Crystal recipe**
+```
+Iron Block | Ascended Heart | Iron Block
+Power Shard | Heavy Core | Power Shard
+Iron Block | Power Shard | Iron Block
+```
+
+### Mythic (uses a Cosmic Singularity + 2 Nether Stars)
+
+**Supernova** - Become a dying star. Wipes out everything around you!  
+- **R: Supernova** (30s) - Rise up, charge the power of a star and detonate. Enormous blast, you take no damage.  
+- **G: Star Aegis** (20s) - A star-shield bubble: massive protection, orbiting stars fire beams and reflect arrows.
+
+**Supernova Crystal recipe**
+```
+End Crystal | Nether Star | End Crystal
+Netherite Block | Cosmic Singularity | Netherite Block
+End Crystal | Nether Star | End Crystal
+```
+
+**Cataclysm** - Rain fire from the sky. Wrecks the land!  
+- **R: Meteor Storm** (25s) - Darken the sky and rain flaming meteors on your target, ending with one giant extinction meteor.  
+- **G: Earth Rend** (12s) - Split the earth: a glowing fissure races forward, erupting in explosions and pillars of fire.
+
+**Cataclysm Crystal recipe**
+```
+Fire Charge | Nether Star | Fire Charge
+Netherite Block | Cosmic Singularity | Netherite Block
+Fire Charge | Nether Star | Fire Charge
+```
+
+**Ascendant** - Become a god for a while.  
+- **R: Ascension** (45s) - Descend in a pillar of light: golden wings, a halo, flight and godlike strength. Smites monsters near you.  
+- **G: Judgment** (15s) - Pillars of holy light and lightning smite every monster in a huge area.
+
+**Ascendant Crystal recipe**
+```
+Totem Of Undying | Nether Star | Totem Of Undying
+Beacon | Cosmic Singularity | Beacon
+Totem Of Undying | Nether Star | Totem Of Undying
+```
 
 ## Effects and sounds
 
