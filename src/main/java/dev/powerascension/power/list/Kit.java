@@ -88,7 +88,7 @@ public final class Kit {
                     Fx.p(c.w(), Fx.dust(color, 1.3f), at, 1, 0.05, 0);
                 },
                 (at, target) -> {
-                    Fx.p(c.w(), Fx.dust(color, 1.8f), at, 25, Math.max(0.3, aoe * 0.3), 0.1);
+                    Fx.p(c.w(), Fx.dust(color, 1.3f), at, 25, Math.max(0.3, aoe * 0.3), 0.1);
                     Fx.p(c.w(), trail, at, 20, 0.3, 0.15);
                     if (aoe > 0) {
                         for (LivingEntity e : Targets.enemies(c, at, aoe)) {
@@ -154,7 +154,7 @@ public final class Kit {
 
     /** Expanding shockwave that hits every enemy in range once. */
     public static void nova(Ctx c, Vec3d at, double r, float dmg, int color, ParticleEffect p, double knock, Consumer<LivingEntity> onHit) {
-        Fx.shockwave(c.p(), c.w(), Fx.dust(color, 1.8f), at.add(0, 0.2, 0), r, 8, 70);
+        Fx.shockwave(c.p(), c.w(), Fx.dust(color, 1.3f), at.add(0, 0.2, 0), r, 8, 70);
         Fx.shockwave(c.p(), c.w(), p, at.add(0, 0.5, 0), r, 8, 40);
         Fx.sphereVel(c.w(), p, at.add(0, 1, 0), 0.5, 60, 0.5);
         if (big(c)) {
@@ -177,7 +177,7 @@ public final class Kit {
             Scheduler.later(c.p(), ticks, () -> Vfx.scaleTo(ring, 0.01f, 8));
         }
         Scheduler.repeat(c.p(), ticks, age -> {
-            Fx.ring(c.w(), Fx.dust(color, 1.5f), ground.add(0, 0.15, 0), r, (int) (r * 8), age * 0.05);
+            Fx.ring(c.w(), Fx.dust(color, 1.2f), ground.add(0, 0.15, 0), r, (int) (r * 8), age * 0.05);
             Fx.column(c.w(), p, ground, 2.5, r, Math.max(4, (int) (r * 1.5)));
             if (age % every == 0) {
                 for (LivingEntity e : Targets.enemies(c, ground, r)) each.accept(e);
@@ -392,7 +392,7 @@ public final class Kit {
             c.p().fallDistance = 0;
             Vec3d at = c.p().getEntityPos();
             Fx.p(c.w(), trail, at.add(0, 0.8, 0), 6, 0.3, 0.02);
-            Fx.p(c.w(), Fx.dust(color, 1.4f), at.add(0, 1, 0), 4, 0.3, 0);
+            Fx.p(c.w(), Fx.dust(color, 1.0f), at.add(0, 1, 0), 4, 0.3, 0);
             for (LivingEntity e : Targets.enemies(c, at, 2.5)) {
                 if (!hit.add(e)) continue;
                 Targets.hit(c, e, dmg);
@@ -492,7 +492,7 @@ public final class Kit {
                 new Vector3f(height * 0.4f, height, height * 0.4f), 3));
         Scheduler.later(c.p(), 1 + life, () -> Vfx.set(d, new Vector3f(-height * 0.2f, -height, -height * 0.2f), tilt,
                 new Vector3f(height * 0.4f, height, height * 0.4f), 10));
-        Fx.p(c.w(), Fx.block(state), ground, 20, 0.5, 0.2);
+        Fx.p(c.w(), Fx.block(state), ground, 8, 0.5, 0.2);
     }
 
     /** A line of spikes racing forward. */
@@ -506,7 +506,7 @@ public final class Kit {
         Scheduler.repeat(c.p(), count, age -> {
             Vec3d at = Targets.ground(c.w(), start.add(d.multiply(2 + age * step)));
             if (big(c)) spikes(c, at.add(Fx.rand(-0.6, 0.6), 0, Fx.rand(-0.6, 0.6)), state, height, 30);
-            Fx.column(c.w(), Fx.block(state), at, height, 0.6, 20);
+            Fx.column(c.w(), Fx.block(state), at, height, 0.6, 8);
             Fx.p(c.w(), Fx.dust(color, 1.5f), at.add(0, 1, 0), 10, 0.5, 0);
             if (age % 3 == 0) Fx.sound(c.w(), at, SoundEvents.BLOCK_POINTED_DRIPSTONE_LAND, 0.8f, 0.8f);
             for (LivingEntity e : Targets.enemies(c, at, 2.2)) {

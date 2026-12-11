@@ -41,7 +41,8 @@ public final class PowerHud {
         int rows = 0;
         for (int s = 0; s < Power.SLOTS; s++) if (power.has(s)) rows++;
         int x = 4, w = 200, h = 34 + rows * 12;
-        int y = sh - h - 4;
+        // left side, a bit below the middle: clear of the chat box and the hotbar
+        int y = Math.max(4, Math.min(sh - h - 4, sh / 2 - h / 2 + 10));
         int col = opaque(power.color);
         ctx.fill(x, y, x + w, y + h, 0x99000000);
         ctx.fill(x, y, x + 2, y + h, col);

@@ -157,10 +157,12 @@ public final class PowerManager {
             });
             Fx.p(w, ParticleTypes.TOTEM_OF_UNDYING, at.add(0, 1, 0), 50, 0.4, 0.5);
             Fx.sound(w, at, SoundEvents.ENTITY_PLAYER_LEVELUP, 1f, 1.5f);
+            boolean milestone = !Mastery.title(after).equals(Mastery.title(before)) || after == Mastery.MAX;
+            // only new titles go to chat; normal level ups show above the hotbar so chat isn't flooded
             p.sendMessage(Text.literal("\u2605 ").withColor(col)
                     .append(Text.literal(power.name).withColor(power.color))
-                    .append(Text.literal(" Mastery " + after + " (" + Mastery.title(after) + ")").withColor(col))
-                    .append(Text.literal("  +" + Math.round((Mastery.damageMultiplier(after) - 1) * 100) + "% damage").formatted(Formatting.GRAY)), false);
+                    .append(Text.literal(" Mastery " + after + (milestone ? " - " + Mastery.title(after) + "!" : "")).withColor(col))
+                    .append(Text.literal("  +" + Math.round((Mastery.damageMultiplier(after) - 1) * 100) + "% damage").formatted(Formatting.GRAY)), !milestone);
         }
     }
 

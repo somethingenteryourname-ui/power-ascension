@@ -48,17 +48,33 @@ public final class Fx {
 
     // ---------------------------------------------------------------- raw spawning
 
+    /**
+     * Particles right in front of someone's eyes turn into huge blobs that block the view,
+     * so effects skip particles that would spawn almost inside a player's head.
+     */
+    private static boolean nearEyes(ServerWorld w, Vec3d at, double margin) {
+        double m2 = margin * margin;
+        for (net.minecraft.server.network.ServerPlayerEntity pl : w.getPlayers()) {
+            if (pl.getEyePos().squaredDistanceTo(at) < m2) return true;
+        }
+        return false;
+    }
+
     /** Random cloud of {@code count} particles around {@code at}. */
     public static void p(ServerWorld w, ParticleEffect e, Vec3d at, int count, double spread, double speed) {
+        if (spread <= 1.0 && nearEyes(w, at, 1.0 + spread)) return;
         w.spawnParticles(e, true, false, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
     public static void p(ServerWorld w, ParticleEffect e, Vec3d at, int count, double dx, double dy, double dz, double speed) {
+        double spread = Math.max(dx, Math.max(dy, dz));
+        if (spread <= 1.0 && nearEyes(w, at, 1.0 + spread)) return;
         w.spawnParticles(e, true, false, at.x, at.y, at.z, count, dx, dy, dz, speed);
     }
 
     /** One particle with an exact velocity (direction * speed). */
     public static void vel(ServerWorld w, ParticleEffect e, Vec3d at, Vec3d dir, double speed) {
+        if (nearEyes(w, at, 1.0)) return;
         w.spawnParticles(e, true, false, at.x, at.y, at.z, 0, dir.x, dir.y, dir.z, speed);
     }
 

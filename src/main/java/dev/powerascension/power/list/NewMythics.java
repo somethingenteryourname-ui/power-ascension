@@ -150,7 +150,7 @@ public final class NewMythics {
                     java.util.Set<LivingEntity> hit = new java.util.HashSet<>();
                     Fx.sound(c.w(), start, SoundEvents.ENTITY_GENERIC_SPLASH, 4f, 0.4f);
                     Scheduler.repeat(c.p(), ticks, age -> {
-                        Vec3d front = start.add(d.multiply(2 + length * age / ticks));
+                        Vec3d front = start.add(d.multiply(5 + length * age / ticks));
                         if (age % 3 == 0) {
                             for (int s = -3; s <= 3; s++) {
                                 Vec3d base = Targets.ground(c.w(), front.add(side.multiply(s * 2.4)));
@@ -160,7 +160,7 @@ public final class NewMythics {
                         for (double s = -8; s <= 8; s += 1) {
                             Vec3d base = Targets.ground(c.w(), front.add(side.multiply(s)));
                             Fx.p(c.w(), ParticleTypes.SPLASH, base.add(0, 6, 0), 4, 0.4, 0);
-                            Fx.p(c.w(), Fx.dust(0xDFF6FF, 2.0f), base.add(0, 6.5, 0), 1, 0.3, 0);
+                            Fx.p(c.w(), Fx.dust(0xDFF6FF, 1.2f), base.add(0, 6.5, 0), 1, 0.3, 0);
                         }
                         for (LivingEntity e : Targets.living(c, front, 9)) {
                             e.extinguish();
@@ -472,7 +472,7 @@ public final class NewMythics {
                             if (!e.isAlive()) continue;
                             Targets.setVel(e, at.subtract(e.getEntityPos()).multiply(0.12));
                         }
-                        Fx.sphereVel(c.w(), Fx.dust(rainbow(age * 0.03), 1.2f), at, 12, 20, -0.6);
+                        Fx.sphereVel(c.w(), Fx.dust(rainbow(age * 0.03), 0.9f), at, 12, 14, -0.6);
                     });
                     Scheduler.later(c.p(), 42, () -> {
                         Vfx.kill(seed);
@@ -593,7 +593,7 @@ public final class NewMythics {
                     Scheduler.repeat(c.p(), height + 8, age -> {
                         if (age < height) {
                             for (int x = 0; x <= 1; x++) for (int z = 0; z <= 1; z++) place(c, base.add(x, age, z), log);
-                            Fx.p(c.w(), ParticleTypes.HAPPY_VILLAGER, Vec3d.ofCenter(base.up(age)), 10, 1, 0);
+                            Fx.p(c.w(), ParticleTypes.HAPPY_VILLAGER, Vec3d.ofCenter(base.up(age)), 4, 1, 0);
                             Fx.sound(c.w(), Vec3d.ofCenter(base.up(age)), SoundEvents.BLOCK_WOOD_PLACE, 1f, 0.6f);
                         } else {
                             int layer = age - height;
