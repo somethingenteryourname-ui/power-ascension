@@ -68,7 +68,7 @@ jobs:
       - name: Run the game and take screenshots
         run: |
           mkdir -p run && echo "eula=true" > run/eula.txt
-          timeout 1500 gradle runFxTest --stacktrace
+          timeout 1500 gradle runFxTest --stacktrace 2>&1 | tee console.txt
         continue-on-error: true
 
       - name: Publish screenshots to the fx-test branch
@@ -77,6 +77,8 @@ jobs:
           mkdir -p /tmp/out
           cp -r run/screenshots/. /tmp/out/ 2>/dev/null || true
           cp run/logs/latest.log /tmp/out/latest.log 2>/dev/null || true
+          tail -c 200000 console.txt > /tmp/out/console.txt 2>/dev/null || true
+          cp -r run/crash-reports/. /tmp/out/ 2>/dev/null || true
           cd /tmp/out
           git init -q -b fx-test
           git config user.name "fx-test-bot"
