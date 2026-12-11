@@ -58,5 +58,5 @@ tasks.register('runFxTest', net.fabricmc.loom.task.prod.ClientProductionRunTask)
     dependsOn tasks.named('remapJar')
     mods.from(configurations.fxTestMods)
     mods.from(tasks.named('remapJar').flatMap { it.archiveFile })
-    jvmArgs.add("-Dfabric.client.gametest")
+    jvmArgs.addAll(["-Dfabric.client.gametest", "-Dfabric.client.gametest.disableNetworkSynchronizer=true"])
 }
