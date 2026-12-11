@@ -603,7 +603,7 @@ public final class MythicPowers {
                     if (drop instanceof ItemEntity item) item.setPickupDelay(10);
                 }
                 if (!drops.isEmpty()) {
-                    Fx.p(c.w(), ParticleTypes.TOTEM_OF_UNDYING, pile.add(0, 0.5, 0), 10, 0.6, 0.1);
+                    Fx.p(c.w(), ParticleTypes.HAPPY_VILLAGER, pile.add(0, 0.2, 0), 6, 0.8, 0.0);
                     Fx.sound(c.w(), pile, SoundEvents.ENTITY_ITEM_PICKUP, 0.5f, 1.4f);
                 }
             });
