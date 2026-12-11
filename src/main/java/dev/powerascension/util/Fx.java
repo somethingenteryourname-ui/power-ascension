@@ -60,21 +60,39 @@ public final class Fx {
         return false;
     }
 
+    private static final double EYE_CLEAR = 2.2;
+
+    /**
+     * Spawns a cloud. When a player's head is inside or near the cloud, the particles are placed
+     * one by one so the ones that would land right in front of the camera (huge blobs) are skipped.
+     */
+    private static void cloud(ServerWorld w, ParticleEffect e, Vec3d at, int count, double dx, double dy, double dz, double speed) {
+        double reach = Math.max(dx, Math.max(dy, dz)) * 2.2 + EYE_CLEAR;
+        if (!nearEyes(w, at, reach)) {
+            w.spawnParticles(e, true, false, at.x, at.y, at.z, count, dx, dy, dz, speed);
+            return;
+        }
+        net.minecraft.util.math.random.Random r = w.getRandom();
+        int n = Math.min(count, 60);
+        for (int i = 0; i < n; i++) {
+            Vec3d q = at.add(r.nextGaussian() * dx, r.nextGaussian() * dy, r.nextGaussian() * dz);
+            if (nearEyes(w, q, EYE_CLEAR)) continue;
+            w.spawnParticles(e, true, false, q.x, q.y, q.z, 1, 0, 0, 0, speed);
+        }
+    }
+
     /** Random cloud of {@code count} particles around {@code at}. */
     public static void p(ServerWorld w, ParticleEffect e, Vec3d at, int count, double spread, double speed) {
-        if (spread <= 1.0 && nearEyes(w, at, 1.0 + spread)) return;
-        w.spawnParticles(e, true, false, at.x, at.y, at.z, count, spread, spread, spread, speed);
+        cloud(w, e, at, count, spread, spread, spread, speed);
     }
 
     public static void p(ServerWorld w, ParticleEffect e, Vec3d at, int count, double dx, double dy, double dz, double speed) {
-        double spread = Math.max(dx, Math.max(dy, dz));
-        if (spread <= 1.0 && nearEyes(w, at, 1.0 + spread)) return;
-        w.spawnParticles(e, true, false, at.x, at.y, at.z, count, dx, dy, dz, speed);
+        cloud(w, e, at, count, dx, dy, dz, speed);
     }
 
     /** One particle with an exact velocity (direction * speed). */
     public static void vel(ServerWorld w, ParticleEffect e, Vec3d at, Vec3d dir, double speed) {
-        if (nearEyes(w, at, 1.0)) return;
+        if (nearEyes(w, at, EYE_CLEAR)) return;
         w.spawnParticles(e, true, false, at.x, at.y, at.z, 0, dir.x, dir.y, dir.z, speed);
     }
 
