@@ -48,6 +48,11 @@ public class PowerFxGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext ctx) {
+        // keep the CI machine (software rendering) fast enough to load the world
+        ctx.runOnClient(mc -> {
+            mc.options.getViewDistance().setValue(5);
+            mc.options.getSimulationDistance().setValue(5);
+        });
         try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
             sp.getClientWorld().waitForChunksRender();
             sp.getServer().runCommand("time set noon");
