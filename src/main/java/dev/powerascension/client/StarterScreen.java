@@ -24,7 +24,7 @@ public class StarterScreen extends Screen {
                 .append(Text.literal(p.name).withColor(p.color))
                 .append(Text.literal("  " + p.tier.label + " Power\n").withColor(p.tier.color))
                 .append(Text.literal(p.blurb + "\n").withColor(0xCCCCCC));
-        String[] keys = {"R", "G", "Z", "H"};
+        String[] keys = {"R", "G", "Z", "H", "X"};
         for (int s = 0; s < Power.SLOTS; s++) {
             if (!p.has(s)) continue;
             String unlock = Power.UNLOCK_LEVEL[s] > 1 ? "  (unlocks at Lv " + Power.UNLOCK_LEVEL[s] + ")" : "";

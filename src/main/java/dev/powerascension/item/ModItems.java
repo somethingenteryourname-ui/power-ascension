@@ -79,7 +79,7 @@ public final class ModItems {
             List<Text> lore = new ArrayList<>();
             lore.add(colored(power.tier.label + " Power", power.tier.color));
             lore.add(gray(power.blurb));
-            String[] keys = {"R", "G", "Z", "H"};
+            String[] keys = {"R", "G", "Z", "H", "X"};
             for (int slot = 0; slot < Power.SLOTS; slot++) {
                 if (!power.has(slot)) continue;
                 String unlock = Power.UNLOCK_LEVEL[slot] > 1 ? " (Lv " + Power.UNLOCK_LEVEL[slot] + ")" : "";
