@@ -17,7 +17,7 @@ public class PowerMenuScreen extends Screen {
 
     private static final int COL_W = 80;
     private static final int GAP = 3;
-    private static final int ROW_H = 22;
+    private int rowH = 22;
     private static final int TOP = 44;
 
     public PowerMenuScreen() {
@@ -31,6 +31,9 @@ public class PowerMenuScreen extends Screen {
 
     @Override
     protected void init() {
+        int maxRows = 1;
+        for (Tier t : Tier.values()) maxRows = Math.max(maxRows, Powers.ofTier(t).size());
+        rowH = Math.max(13, Math.min(22, (this.height - TOP - 30) / maxRows));
         int left = left();
         Tier[] tiers = Tier.values();
         for (int col = 0; col < tiers.length; col++) {
@@ -46,7 +49,10 @@ public class PowerMenuScreen extends Screen {
                         : Text.literal(p.name).withColor(0x555555);
                 Text tip = owned
                         ? Text.literal("").append(StarterScreen.details(p))
-                            .append(Text.literal("\n\nLevel " + e.level + " / " + Powers.MAX_LEVEL
+                            .append(Text.literal("\nMastery " + e.mastery() + " (" + dev.powerascension.power.Mastery.title(e.mastery()) + "): +"
+                                    + Math.round((dev.powerascension.power.Mastery.damageMultiplier(e.mastery()) - 1) * 100) + "% damage")
+                                    .withColor(dev.powerascension.power.Mastery.titleColor(e.mastery())))
+                            .append(Text.literal("\nLevel " + e.level + " / " + Powers.MAX_LEVEL
                                     + (e.level < Powers.MAX_LEVEL ? "  (next: Amplifier " + PowerManager.roman(e.level) + ")" : "  MAX")).withColor(0xFFD54F))
                             .append(Text.literal(sel ? "\nSelected" : "\nClick to select").withColor(0x55FF55))
                         : Text.literal("").append(StarterScreen.details(p))
@@ -55,7 +61,7 @@ public class PowerMenuScreen extends Screen {
                             PowerAscensionClient.select(p.id);
                             this.clearAndInit();
                         })
-                        .dimensions(x, TOP + row * ROW_H, COL_W, 20)
+                        .dimensions(x, TOP + row * rowH, COL_W, rowH - 2)
                         .tooltip(Tooltip.of(tip))
                         .build();
                 b.active = owned;
@@ -71,7 +77,7 @@ public class PowerMenuScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
         ctx.drawCenteredTextWithShadow(this.textRenderer, Text.literal("✦ Power Ascension ✦").withColor(0xFFD54F), this.width / 2, 10, 0xFFFFFFFF);
         ctx.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal("You own " + ClientPowers.OWNED.size() + " of " + Powers.all().size() + " powers"), this.width / 2, 21, 0xFFAAAAAA);
+                Text.literal("You own " + ClientPowers.OWNED.size() + " of " + Powers.all().size() + " powers  -  hover for details"), this.width / 2, 21, 0xFFAAAAAA);
         int left = left();
         Tier[] tiers = Tier.values();
         for (int col = 0; col < tiers.length; col++) {

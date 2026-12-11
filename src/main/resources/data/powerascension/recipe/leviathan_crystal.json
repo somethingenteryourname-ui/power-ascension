@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XNX",
+    "YSY",
+    "XNX"
+  ],
+  "key": {
+    "X": "minecraft:heart_of_the_sea",
+    "N": "minecraft:nether_star",
+    "S": "powerascension:cosmic_singularity",
+    "Y": "minecraft:conduit"
+  },
+  "result": {
+    "id": "powerascension:leviathan_crystal",
+    "count": 1
+  }
+}

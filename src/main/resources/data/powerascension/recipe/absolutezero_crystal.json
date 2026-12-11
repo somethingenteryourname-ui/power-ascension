@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XNX",
+    "YSY",
+    "XNX"
+  ],
+  "key": {
+    "X": "minecraft:blue_ice",
+    "N": "minecraft:nether_star",
+    "S": "powerascension:cosmic_singularity",
+    "Y": "minecraft:netherite_block"
+  },
+  "result": {
+    "id": "powerascension:absolutezero_crystal",
+    "count": 1
+  }
+}

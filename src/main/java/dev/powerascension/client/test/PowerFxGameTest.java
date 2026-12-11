@@ -49,9 +49,49 @@ public class PowerFxGameTest implements FabricClientGameTest {
         });
     }
 
+    private static void husks(TestSingleplayerContext sp, int count, double dist) {
+        sp.getServer().runOnServer(server -> {
+            ServerPlayerEntity p = player(server);
+            for (int i = 0; i < count; i++) {
+                double a = (i - (count - 1) / 2.0) * 0.35;
+                server.getCommandManager().parseAndExecute(server.getCommandSource(),
+                        String.format("summon husk %.1f %.1f %.1f {PersistenceRequired:1b}", p.getX() + Math.sin(a) * dist, p.getY(), p.getZ() + Math.cos(a) * dist));
+            }
+        });
+    }
+
+    private static void grantLevel(TestSingleplayerContext sp, String power, int level, int mastery) {
+        sp.getServer().runOnServer(server -> {
+            ServerPlayerEntity p = player(server);
+            PowerData d = PowerData.get(p).withLevel(power, level).withSelected(power).withStarterChosen()
+                    .withMasteryXp(power, dev.powerascension.power.Mastery.totalFor(mastery));
+            PowerData.set(p, d);
+            PowerManager.sync(p);
+        });
+    }
+
+    /** Fresh ground, a power at max level, some husks, use one ability, then take screenshots at the given delays. */
+    private static void showcase(ClientGameTestContext ctx, TestSingleplayerContext sp, int x, String power, int slot,
+                                 Perspective view, int husks, String name, int... shots) {
+        grantLevel(sp, power, 5, 0);
+        place(sp, x, 0, 8);
+        sp.getClientWorld().waitForChunksRender();
+        if (husks > 0) husks(sp, husks, 12);
+        view(ctx, view);
+        ctx.waitTicks(4);
+        use(sp, slot);
+        int waited = 0;
+        for (int i = 0; i < shots.length; i++) {
+            ctx.waitTicks(Math.max(1, shots[i] - waited));
+            waited = shots[i];
+            ctx.takeScreenshot(name + "_" + shots[i]);
+        }
+        sp.getServer().runCommand("kill @e[type=husk]");
+        view(ctx, Perspective.FIRST_PERSON);
+    }
+
     @Override
     public void runTest(ClientGameTestContext ctx) {
-        // keep the CI machine (software rendering) fast enough to load the world
         ctx.runOnClient(mc -> {
             mc.options.getViewDistance().setValue(5);
             mc.options.getSimulationDistance().setValue(5);
@@ -61,114 +101,42 @@ public class PowerFxGameTest implements FabricClientGameTest {
             sp.getServer().runCommand("time set noon");
             sp.getServer().runCommand("weather clear");
             sp.getServer().runCommand("gamemode creative @a");
-            sp.getServer().runOnServer(server -> PowerManager.toggleNoCooldown(player(server)));
             grant(sp, "ember");
             ctx.waitTicks(5);
             ctx.setScreen(() -> null);
-            place(sp, 0, 0, 10);
+            sp.getServer().runOnServer(server -> PowerManager.toggleNoCooldown(player(server)));
+            place(sp, 0, 0, 8);
             ctx.waitTicks(10);
             ctx.setScreen(() -> null);
-            ctx.waitTicks(2);
 
-            // 0. probe: raw effect sprites in front of the camera + a vanilla item display to compare
-            sp.getServer().runOnServer(server -> {
-                ServerPlayerEntity p = player(server);
-                ServerWorld w = (ServerWorld) p.getEntityWorld();
-                Vec3d eye = p.getEyePos();
-                Vfx.glow(w, eye.add(-3, 0, 7), Vfx.Sprite.FLARE, 0xFF3020, 3f, 400);
-                Vfx.glow(w, eye.add(0, 0, 7), Vfx.Sprite.STAR, 0x40FFB0, 3f, 400);
-                Vfx.glow(w, eye.add(3, 0, 7), Vfx.Sprite.SHELL, 0xFF40FF, 3f, 400);
-                Vfx.sprite(w, eye.add(0, -1.4, 7), Vfx.Sprite.RING, 0x40C0FF, net.minecraft.entity.decoration.DisplayEntity.BillboardMode.FIXED, 4f, 400);
-                Vfx.block(w, eye.add(-3, 2.2, 7), net.minecraft.block.Blocks.MAGMA_BLOCK.getDefaultState(), 1.5f, 400);
-                server.getCommandManager().parseAndExecute(server.getCommandSource(),
-                        String.format("summon item_display %.1f %.1f %.1f {item:{id:\"minecraft:diamond\"},transformation:{scale:[2f,2f,2f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f]}}",
-                                eye.x + 3, eye.y + 2.2, eye.z + 7));
-            });
+            // HUD with four abilities + mastery, and the powers menu
+            grantLevel(sp, "blacksun", 5, 23);
+            grantLevel(sp, "stormlord", 2, 3);
+            grantLevel(sp, "nebula", 5, 50);
             ctx.waitTicks(5);
-            ctx.takeScreenshot("00_probe");
-            sp.getServer().runOnServer(server -> Vfx.clearAll());
-            sp.getServer().runCommand("kill @e[type=item_display]");
-
-            // 1. Ascension
-            grant(sp, "ascendant");
-            place(sp, 0, 0, 10);
+            ctx.takeScreenshot("00_hud");
+            ctx.setScreen(() -> new dev.powerascension.client.PowerMenuScreen());
             ctx.waitTicks(3);
-            use(sp, 0);
-            view(ctx, Perspective.THIRD_PERSON_BACK);
-            ctx.waitTicks(12);
-            ctx.takeScreenshot("01_ascension_pillar");
-            ctx.waitTicks(30);
-            ctx.takeScreenshot("02_ascension_wings_back");
-            view(ctx, Perspective.THIRD_PERSON_FRONT);
-            ctx.waitTicks(4);
-            ctx.takeScreenshot("03_ascension_wings_front");
-            view(ctx, Perspective.FIRST_PERSON);
+            ctx.takeScreenshot("01_menu");
+            ctx.setScreen(() -> null);
 
-            // 2. Judgment on a few husks
-            sp.getServer().runOnServer(server -> {
-                ServerPlayerEntity p = player(server);
-                for (int i = 0; i < 6; i++) {
-                    double a = i * Math.PI / 3;
-                    server.getCommandManager().parseAndExecute(server.getCommandSource(),
-                            String.format("summon husk %.1f %.1f %.1f {PersistenceRequired:1b}", p.getX() + Math.sin(a) * 9 + 0.5, p.getY(), p.getZ() + 9 + Math.cos(a) * 3));
-                }
-            });
-            ctx.waitTicks(5);
-            use(sp, 1);
-            ctx.waitTicks(13);
-            ctx.takeScreenshot("04_judgment_strike");
-            ctx.waitTicks(10);
-            ctx.takeScreenshot("05_judgment_after");
-            ctx.waitTicks(25);
-            ctx.takeScreenshot("06_judgment_loot");
-
-            // 3. Star Aegis
-            grant(sp, "supernova");
-            place(sp, 160, 0, 10);
-            sp.getClientWorld().waitForChunksRender();
-            use(sp, 1);
-            view(ctx, Perspective.THIRD_PERSON_BACK);
-            ctx.waitTicks(20);
-            ctx.takeScreenshot("07_star_aegis");
-            view(ctx, Perspective.FIRST_PERSON);
-            ctx.waitTicks(5);
-
-            // 4. Earth Rend
-            grant(sp, "cataclysm");
-            place(sp, 320, 0, 20);
-            sp.getClientWorld().waitForChunksRender();
-            ctx.waitTicks(2);
-            use(sp, 1);
-            ctx.waitTicks(10);
-            ctx.takeScreenshot("08_earth_rend");
-            ctx.waitTicks(20);
-            ctx.takeScreenshot("09_earth_rend_end");
-
-            // 5. Meteor Storm
-            place(sp, 480, 0, 8);
-            sp.getClientWorld().waitForChunksRender();
-            ctx.waitTicks(2);
-            use(sp, 0);
-            ctx.waitTicks(45);
-            ctx.takeScreenshot("10_meteors");
-            ctx.waitTicks(40);
-            ctx.takeScreenshot("11_meteors_more");
-            ctx.waitTicks(55);
-            ctx.takeScreenshot("12_extinction");
-
-            // 6. Supernova
-            grant(sp, "supernova");
-            place(sp, 640, 0, 5);
-            sp.getClientWorld().waitForChunksRender();
-            view(ctx, Perspective.THIRD_PERSON_BACK);
-            use(sp, 0);
-            ctx.waitTicks(30);
-            ctx.takeScreenshot("13_supernova_charge");
-            ctx.waitTicks(22);
-            ctx.takeScreenshot("14_supernova_blast");
-            ctx.waitTicks(8);
-            ctx.takeScreenshot("15_supernova_shells");
-            view(ctx, Perspective.FIRST_PERSON);
+            int x = 200;
+            showcase(ctx, sp, x += 160, "blacksun", 0, Perspective.FIRST_PERSON, 4, "02_eclipse_beam", 15);
+            showcase(ctx, sp, x += 160, "blacksun", 3, Perspective.FIRST_PERSON, 5, "03_black_sun_collapse", 40, 70);
+            showcase(ctx, sp, x += 160, "leviathan", 2, Perspective.FIRST_PERSON, 5, "04_tsunami", 10);
+            showcase(ctx, sp, x += 160, "leviathan", 3, Perspective.FIRST_PERSON, 6, "05_wrath_of_the_deep", 20);
+            showcase(ctx, sp, x += 160, "stormlord", 3, Perspective.FIRST_PERSON, 6, "06_ragnarok", 30);
+            showcase(ctx, sp, x += 160, "dragonheart", 3, Perspective.THIRD_PERSON_BACK, 4, "07_dragon_form", 30);
+            showcase(ctx, sp, x += 160, "dragonheart", 0, Perspective.FIRST_PERSON, 4, "08_dragon_breath", 14);
+            showcase(ctx, sp, x += 160, "absolutezero", 3, Perspective.FIRST_PERSON, 6, "09_absolute_zero", 12);
+            showcase(ctx, sp, x += 160, "absolutezero", 0, Perspective.FIRST_PERSON, 4, "10_glacial_spike", 12);
+            showcase(ctx, sp, x += 160, "nebula", 3, Perspective.FIRST_PERSON, 6, "11_big_bang", 30, 50);
+            showcase(ctx, sp, x += 160, "reaper", 3, Perspective.FIRST_PERSON, 6, "12_deaths_door", 10);
+            showcase(ctx, sp, x += 160, "genesis", 3, Perspective.FIRST_PERSON, 5, "13_world_tree", 30);
+            showcase(ctx, sp, x += 160, "reality", 0, Perspective.FIRST_PERSON, 4, "14_reality_slash", 3);
+            showcase(ctx, sp, x += 160, "phoenix", 3, Perspective.FIRST_PERSON, 4, "15_firebird", 15);
+            showcase(ctx, sp, x += 160, "quake", 2, Perspective.FIRST_PERSON, 4, "16_stone_spikes", 8);
+            showcase(ctx, sp, x += 160, "titan", 3, Perspective.THIRD_PERSON_BACK, 0, "17_colossus", 20);
         }
     }
 }

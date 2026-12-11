@@ -1,5 +1,6 @@
 package dev.powerascension.client;
 
+import dev.powerascension.power.Mastery;
 import dev.powerascension.power.Power;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -7,7 +8,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.text.Text;
 
-/** Bottom-left panel: selected power, level, and both ability cooldowns. */
+/** Bottom-left panel: selected power, level, Mastery, and all four ability cooldowns. */
 public final class PowerHud {
 
     private PowerHud() {
@@ -37,12 +38,15 @@ public final class PowerHud {
         ClientPowers.Entry e = ClientPowers.OWNED.get(power.id);
         if (e == null) return;
 
-        int x = 4, w = 196, h = 50;
+        int rows = 0;
+        for (int s = 0; s < Power.SLOTS; s++) if (power.has(s)) rows++;
+        int x = 4, w = 200, h = 34 + rows * 12;
         int y = sh - h - 4;
         int col = opaque(power.color);
         ctx.fill(x, y, x + w, y + h, 0x99000000);
         ctx.fill(x, y, x + 2, y + h, col);
 
+        // name, level stars, tier
         StringBuilder stars = new StringBuilder();
         for (int i = 1; i <= 5; i++) stars.append(i <= e.level ? '★' : '☆');
         ctx.drawText(tr, Text.literal(power.name), x + 6, y + 4, col, true);
@@ -50,25 +54,42 @@ public final class PowerHud {
         ctx.drawText(tr, Text.literal(" " + stars), x + 6 + nameW, y + 4, 0xFFFFD54F, true);
         ctx.drawText(tr, Text.literal(power.tier.label), x + w - 4 - tr.getWidth(power.tier.label), y + 4, opaque(power.tier.color), true);
 
-        drawAbility(ctx, tr, x + 6, y + 16, w - 12, PowerAscensionClient.primaryKey.getBoundKeyLocalizedText().getString(),
-                power.primaryName, e.remPrimary, e.totalPrimary, col);
-        drawAbility(ctx, tr, x + 6, y + 28, w - 12, PowerAscensionClient.secondaryKey.getBoundKeyLocalizedText().getString(),
-                power.secondaryName, e.remSecondary, e.totalSecondary, col);
+        // mastery bar
+        int m = e.mastery();
+        int mCol = opaque(Mastery.titleColor(m));
+        String mLabel = "Mastery " + m + " " + Mastery.title(m);
+        ctx.drawText(tr, Text.literal(mLabel), x + 6, y + 15, mCol, true);
+        int bx = x + 10 + tr.getWidth(mLabel), bw = x + w - 6 - bx;
+        ctx.fill(bx, y + 18, bx + bw, y + 21, 0xFF222222);
+        float f = m >= Mastery.MAX ? 1f : Mastery.progress(e.masteryXp) / (float) Mastery.xpForNext(m);
+        ctx.fill(bx, y + 18, bx + Math.round(bw * Math.max(0f, Math.min(1f, f))), y + 21, mCol);
 
-        String hint = PowerAscensionClient.cycleKey.getBoundKeyLocalizedText().getString() + ": switch ("
-                + ClientPowers.OWNED.size() + ")   " + PowerAscensionClient.menuKey.getBoundKeyLocalizedText().getString() + ": powers";
-        ctx.drawText(tr, Text.literal(hint), x + 6, y + 40, 0xFF8A8A8A, false);
+        int ry = y + 28;
+        for (int s = 0; s < Power.SLOTS; s++) {
+            if (!power.has(s)) continue;
+            String key = PowerAscensionClient.slotKey(s).getBoundKeyLocalizedText().getString();
+            drawAbility(ctx, tr, x + 6, ry, w - 12, key, power.names[s], e.rem[s], e.total[s], col,
+                    Power.unlocked(s, e.level) ? 0 : Power.UNLOCK_LEVEL[s]);
+            ry += 12;
+        }
     }
 
     private static void drawAbility(DrawContext ctx, TextRenderer tr, int x, int y, int width, String key,
-                                    String name, int rem, int total, int col) {
+                                    String name, int rem, int total, int col, int lockedUntil) {
         String label = "[" + key + "] " + name;
         int maxLabel = width - 48;
         if (tr.getWidth(label) > maxLabel) label = tr.trimToWidth(label, maxLabel - 6) + "..";
-        ctx.drawText(tr, Text.literal(label), x, y, rem > 0 ? 0xFFAAAAAA : 0xFFFFFFFF, true);
         int barW = 44;
         int bx = x + width - barW;
         int by = y - 1;
+        if (lockedUntil > 0) {
+            ctx.drawText(tr, Text.literal(label), x, y, 0xFF666666, true);
+            ctx.fill(bx, by, bx + barW, by + 10, 0xFF1A1A1A);
+            String lock = "Lv " + lockedUntil;
+            ctx.drawText(tr, Text.literal(lock), bx + (barW - tr.getWidth(lock)) / 2, y, 0xFF777777, true);
+            return;
+        }
+        ctx.drawText(tr, Text.literal(label), x, y, rem > 0 ? 0xFFAAAAAA : 0xFFFFFFFF, true);
         ctx.fill(bx, by, bx + barW, by + 10, 0xFF222222);
         if (rem <= 0) {
             ctx.fill(bx, by, bx + barW, by + 10, col);

@@ -51,5 +51,21 @@
   "subtitles.powerascension.meteor_impact": "Meteor impacts",
   "subtitles.powerascension.holy_choir": "Heavenly choir",
   "subtitles.powerascension.earth_rend": "Earth splits",
-  "subtitles.powerascension.smite": "Divine smite"
+  "subtitles.powerascension.smite": "Divine smite",
+  "key.powerascension.third": "Use Power: Third Ability (Lv 2)",
+  "key.powerascension.ultimate": "Use Power: Ultimate (Lv 4)",
+  "item.powerascension.sonic_crystal": "Sonic Crystal",
+  "item.powerascension.magma_crystal": "Magma Crystal",
+  "item.powerascension.venom_crystal": "Venom Crystal",
+  "item.powerascension.arcanist_crystal": "Arcanist Crystal",
+  "item.powerascension.crimson_crystal": "Crimson Crystal",
+  "item.powerascension.blacksun_crystal": "Black Sun Crystal",
+  "item.powerascension.leviathan_crystal": "Leviathan Crystal",
+  "item.powerascension.stormlord_crystal": "Stormlord Crystal",
+  "item.powerascension.dragonheart_crystal": "Dragonheart Crystal",
+  "item.powerascension.absolutezero_crystal": "Absolute Zero Crystal",
+  "item.powerascension.nebula_crystal": "Nebula Crystal",
+  "item.powerascension.reaper_crystal": "Reaper Crystal",
+  "item.powerascension.genesis_crystal": "Genesis Crystal",
+  "item.powerascension.reality_crystal": "Reality Warper Crystal"
 }

@@ -79,10 +79,12 @@ public final class ModItems {
             List<Text> lore = new ArrayList<>();
             lore.add(colored(power.tier.label + " Power", power.tier.color));
             lore.add(gray(power.blurb));
-            lore.add(colored("[R] " + power.primaryName, power.color));
-            lore.add(gray("  " + power.primaryDesc));
-            lore.add(colored("[G] " + power.secondaryName, power.color));
-            lore.add(gray("  " + power.secondaryDesc));
+            String[] keys = {"R", "G", "Z", "H"};
+            for (int slot = 0; slot < Power.SLOTS; slot++) {
+                if (!power.has(slot)) continue;
+                String unlock = Power.UNLOCK_LEVEL[slot] > 1 ? " (Lv " + Power.UNLOCK_LEVEL[slot] + ")" : "";
+                lore.add(colored("[" + keys[slot] + "] " + power.names[slot] + unlock, power.color));
+            }
             lore.add(colored("Right-click to absorb this power.", 0xFFFFFF));
             Item.Settings settings = new Item.Settings().maxCount(1).rarity(power.tier.rarity)
                     .component(DataComponentTypes.LORE, new LoreComponent(lore));

@@ -297,7 +297,7 @@ public final class MythicPowers {
     }
 
     // ------------------------------------------------------------------ CATACLYSM
-    private static void meteor(Ctx c, Vec3d impact, float size, int delay, boolean extinction) {
+    static void meteor(Ctx c, Vec3d impact, float size, int delay, boolean extinction) {
         double az = Fx.random().nextDouble() * Math.PI * 2;
         double height = extinction ? 90 : 60;
         Vec3d start = impact.add(Math.cos(az) * height * 0.5, height, Math.sin(az) * height * 0.5);
@@ -566,7 +566,7 @@ public final class MythicPowers {
      * Hits as if you held a Looting V weapon, and if it dies, everything it drops
      * (items and XP) is pulled into a pile right where you are standing.
      */
-    private static void lootingHit(Ctx c, LivingEntity e, float dmg) {
+    static void lootingHit(Ctx c, LivingEntity e, float dmg) {
         ServerPlayerEntity p = c.p();
         Box near = e.getBoundingBox().expand(3.0);
         Set<Entity> before = new HashSet<>(c.w().getEntitiesByClass(Entity.class, near,
@@ -610,7 +610,7 @@ public final class MythicPowers {
         }
     }
 
-    private static void smite(Ctx c, Vec3d at, int gold) {
+    static void smite(Ctx c, Vec3d at, int gold) {
         ServerWorld w = c.w();
         pillar(c, at, gold, 4.5f, 70f, 2, 6, 10);
         pillar(c, at, 0xFFFFFF, 1.4f, 70f, 2, 6, 10);

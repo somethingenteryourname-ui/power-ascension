@@ -22,6 +22,7 @@ import java.util.List;
  * /powers grant &lt;power&gt; [level]   - (cheats) give yourself a power, for testing
  * /powers reset                      - (cheats) remove all your powers and pick a new starter
  * /powers nocooldown                 - (cheats) toggle no cooldowns, for testing
+ * /powers mastery &lt;power&gt; &lt;level&gt;  - (cheats) set a power's Mastery level
  */
 public final class PowerCommands {
 
@@ -61,6 +62,24 @@ public final class PowerCommands {
                                 .then(CommandManager.argument("level", IntegerArgumentType.integer(1, Powers.MAX_LEVEL))
                                         .executes(ctx -> grant(ctx.getSource(), StringArgumentType.getString(ctx, "power"),
                                                 IntegerArgumentType.getInteger(ctx, "level"))))))
+                .then(CommandManager.literal("mastery")
+                        .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
+                        .then(CommandManager.argument("power", StringArgumentType.word())
+                                .suggests((ctx, builder) -> CommandSource.suggestMatching(ids(), builder))
+                                .then(CommandManager.argument("level", IntegerArgumentType.integer(0, dev.powerascension.power.Mastery.MAX))
+                                        .executes(ctx -> {
+                                            ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                                            String id = StringArgumentType.getString(ctx, "power");
+                                            int lvl = IntegerArgumentType.getInteger(ctx, "level");
+                                            if (!PowerData.get(p).has(id)) {
+                                                ctx.getSource().sendError(Text.literal("You don't have that power."));
+                                                return 0;
+                                            }
+                                            PowerData.set(p, PowerData.get(p).withMasteryXp(id, dev.powerascension.power.Mastery.totalFor(lvl)));
+                                            PowerManager.sync(p);
+                                            p.sendMessage(Text.literal("Mastery of " + id + " set to " + lvl + ".").formatted(Formatting.YELLOW), false);
+                                            return 1;
+                                        }))))
                 .then(CommandManager.literal("reset")
                         .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                         .executes(ctx -> {

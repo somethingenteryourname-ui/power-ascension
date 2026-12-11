@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XSX",
+    "SCS",
+    "XYX"
+  ],
+  "key": {
+    "X": "minecraft:amethyst_block",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:bell"
+  },
+  "result": {
+    "id": "powerascension:sonic_crystal",
+    "count": 1
+  }
+}

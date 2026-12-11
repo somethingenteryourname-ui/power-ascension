@@ -1,7 +1,14 @@
 package dev.powerascension.power;
 
-/** A superpower: two abilities, a color for its effects, and a tier that decides its cost. */
+/**
+ * A superpower with up to four abilities. Abilities unlock as the power levels up:
+ * slot 0 and 1 at level 1, slot 2 at level 2, slot 3 (the ultimate) at level 4.
+ */
 public final class Power {
+
+    public static final int SLOTS = 4;
+    public static final int[] UNLOCK_LEVEL = {1, 1, 2, 4};
+    public static final String[] SLOT_LABEL = {"Primary", "Secondary", "Third", "Ultimate"};
 
     public final String id;
     public final String name;
@@ -9,15 +16,10 @@ public final class Power {
     public final Tier tier;
     public final String blurb;
 
-    public String primaryName = "";
-    public String primaryDesc = "";
-    public int primaryCooldown = 20;
-    public Ability primary = c -> false;
-
-    public String secondaryName = "";
-    public String secondaryDesc = "";
-    public int secondaryCooldown = 20;
-    public Ability secondary = c -> false;
+    public final String[] names = {"", "", "", ""};
+    public final String[] descs = {"", "", "", ""};
+    public final int[] cooldowns = {20, 20, 20, 20};
+    public final Ability[] abilities = {c -> false, c -> false, c -> false, c -> false};
 
     public Power(String id, String name, int color, Tier tier, String blurb) {
         this.id = id;
@@ -27,26 +29,44 @@ public final class Power {
         this.blurb = blurb;
     }
 
-    public Power primary(String name, String desc, int cooldownTicks, Ability ability) {
-        this.primaryName = name;
-        this.primaryDesc = desc;
-        this.primaryCooldown = cooldownTicks;
-        this.primary = ability;
+    public Power ability(int slot, String name, String desc, int cooldownTicks, Ability ability) {
+        names[slot] = name;
+        descs[slot] = desc;
+        cooldowns[slot] = cooldownTicks;
+        abilities[slot] = ability;
         return this;
+    }
+
+    public Power primary(String name, String desc, int cooldownTicks, Ability ability) {
+        return ability(0, name, desc, cooldownTicks, ability);
     }
 
     public Power secondary(String name, String desc, int cooldownTicks, Ability ability) {
-        this.secondaryName = name;
-        this.secondaryDesc = desc;
-        this.secondaryCooldown = cooldownTicks;
-        this.secondary = ability;
-        return this;
+        return ability(1, name, desc, cooldownTicks, ability);
     }
 
-    /** Cooldown in ticks for slot 0 (primary) or 1 (secondary) at a level: -8% per level. */
-    public int cooldown(int slot, int level) {
-        int base = slot == 0 ? primaryCooldown : secondaryCooldown;
-        return Math.max(10, (int) Math.round(base * (1.0 - 0.08 * (level - 1))));
+    /** Unlocks at power level 2. */
+    public Power third(String name, String desc, int cooldownTicks, Ability ability) {
+        return ability(2, name, desc, cooldownTicks, ability);
+    }
+
+    /** Unlocks at power level 4. */
+    public Power ultimate(String name, String desc, int cooldownTicks, Ability ability) {
+        return ability(3, name, desc, cooldownTicks, ability);
+    }
+
+    public boolean has(int slot) {
+        return slot >= 0 && slot < SLOTS && !names[slot].isEmpty();
+    }
+
+    public static boolean unlocked(int slot, int level) {
+        return slot >= 0 && slot < SLOTS && level >= UNLOCK_LEVEL[slot];
+    }
+
+    /** Cooldown in ticks: -8% per power level, and less again with Mastery. */
+    public int cooldown(int slot, int level, int mastery) {
+        double base = cooldowns[slot] * (1.0 - 0.08 * (level - 1)) * Mastery.cooldownMultiplier(mastery);
+        return Math.max(10, (int) Math.round(base));
     }
 
     public String crystalItemId() {

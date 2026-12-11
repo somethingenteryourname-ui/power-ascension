@@ -1,5 +1,6 @@
 package dev.powerascension.client;
 
+import dev.powerascension.power.Mastery;
 import dev.powerascension.power.Power;
 import dev.powerascension.power.Powers;
 
@@ -13,7 +14,13 @@ public final class ClientPowers {
 
     public static final class Entry {
         public int level;
-        public int remPrimary, totalPrimary, remSecondary, totalSecondary;
+        public int masteryXp;
+        public final int[] rem = new int[Power.SLOTS];
+        public final int[] total = new int[Power.SLOTS];
+
+        public int mastery() {
+            return Mastery.level(masteryXp);
+        }
     }
 
     public static String selected = "";
@@ -33,16 +40,15 @@ public final class ClientPowers {
         if (!parts[2].isEmpty()) {
             for (String chunk : parts[2].split(";")) {
                 String[] f = chunk.split(":");
-                if (f.length < 6) continue;
+                if (f.length < 3 + Power.SLOTS * 2) continue;
                 try {
                     Entry e = new Entry();
                     e.level = Integer.parseInt(f[1]);
-                    e.remPrimary = Integer.parseInt(f[2]);
-                    e.totalPrimary = Integer.parseInt(f[3]);
-                    e.remSecondary = Integer.parseInt(f[4]);
-                    e.totalSecondary = Integer.parseInt(f[5]);
-                    e.totalPrimary = Math.max(e.totalPrimary, e.remPrimary);
-                    e.totalSecondary = Math.max(e.totalSecondary, e.remSecondary);
+                    e.masteryXp = Integer.parseInt(f[2]);
+                    for (int s = 0; s < Power.SLOTS; s++) {
+                        e.rem[s] = Integer.parseInt(f[3 + s * 2]);
+                        e.total[s] = Math.max(Integer.parseInt(f[4 + s * 2]), e.rem[s]);
+                    }
                     OWNED.put(f[0], e);
                 } catch (NumberFormatException ignored) {
                 }
@@ -53,8 +59,7 @@ public final class ClientPowers {
 
     public static void tick() {
         for (Entry e : OWNED.values()) {
-            if (e.remPrimary > 0) e.remPrimary--;
-            if (e.remSecondary > 0) e.remSecondary--;
+            for (int s = 0; s < Power.SLOTS; s++) if (e.rem[s] > 0) e.rem[s]--;
         }
     }
 

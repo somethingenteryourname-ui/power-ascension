@@ -7,6 +7,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
 import java.util.List;
@@ -19,14 +20,19 @@ public class StarterScreen extends Screen {
     }
 
     static Text details(Power p) {
-        return Text.literal("")
+        MutableText t = Text.literal("")
                 .append(Text.literal(p.name).withColor(p.color))
                 .append(Text.literal("  " + p.tier.label + " Power\n").withColor(p.tier.color))
-                .append(Text.literal(p.blurb + "\n\n").withColor(0xCCCCCC))
-                .append(Text.literal("[R] " + p.primaryName + "\n").withColor(p.color))
-                .append(Text.literal(p.primaryDesc + " (" + p.primaryCooldown / 20 + "s)\n\n").withColor(0xAAAAAA))
-                .append(Text.literal("[G] " + p.secondaryName + "\n").withColor(p.color))
-                .append(Text.literal(p.secondaryDesc + " (" + p.secondaryCooldown / 20 + "s)").withColor(0xAAAAAA));
+                .append(Text.literal(p.blurb + "\n").withColor(0xCCCCCC));
+        String[] keys = {"R", "G", "Z", "H"};
+        for (int s = 0; s < Power.SLOTS; s++) {
+            if (!p.has(s)) continue;
+            String unlock = Power.UNLOCK_LEVEL[s] > 1 ? "  (unlocks at Lv " + Power.UNLOCK_LEVEL[s] + ")" : "";
+            t.append(Text.literal("\n[" + keys[s] + "] " + p.names[s]).withColor(p.color))
+                    .append(Text.literal(unlock + "\n").withColor(0xFFD54F))
+                    .append(Text.literal(p.descs[s] + " (" + p.cooldowns[s] / 20 + "s)\n").withColor(0xAAAAAA));
+        }
+        return t;
     }
 
     @Override
@@ -36,7 +42,7 @@ public class StarterScreen extends Screen {
         int x = (this.width - bw) / 2;
         int y = 56;
         for (Power p : starters) {
-            ButtonWidget b = ButtonWidget.builder(Text.literal(p.name + "  -  " + p.primaryName + " / " + p.secondaryName).withColor(p.color), btn -> {
+            ButtonWidget b = ButtonWidget.builder(Text.literal(p.name + "  -  " + p.names[0] + " / " + p.names[1]).withColor(p.color), btn -> {
                         PowerAscensionClient.chooseStarter(p.id);
                         this.close();
                     })

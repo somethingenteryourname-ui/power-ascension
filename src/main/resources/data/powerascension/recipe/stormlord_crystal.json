@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XNX",
+    "YSY",
+    "XNX"
+  ],
+  "key": {
+    "X": "minecraft:lightning_rod",
+    "N": "minecraft:nether_star",
+    "S": "powerascension:cosmic_singularity",
+    "Y": "minecraft:mace"
+  },
+  "result": {
+    "id": "powerascension:stormlord_crystal",
+    "count": 1
+  }
+}

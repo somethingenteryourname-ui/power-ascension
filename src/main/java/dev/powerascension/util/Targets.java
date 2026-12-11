@@ -107,8 +107,10 @@ public final class Targets {
 
     /** Power damage, credited to the player (so you get XP and loot). Ignores hurt-cooldown. */
     public static void hit(Ctx c, LivingEntity e, float amount) {
+        if (!e.isAlive()) return;
         e.timeUntilRegen = 0;
         e.damage(c.w(), c.w().getDamageSources().playerAttack(c.p()), amount);
+        if (!e.isAlive()) dev.powerascension.power.PowerManager.onPowerKill(c, e);
     }
 
     public static void push(Entity e, Vec3d v) {

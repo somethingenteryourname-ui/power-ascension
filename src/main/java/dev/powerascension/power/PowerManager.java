@@ -62,6 +62,21 @@ public final class PowerManager {
     public record BlinkMark(RegistryKey<World> world, Vec3d pos, long time) {
     }
 
+    public record Snapshot(RegistryKey<World> world, Vec3d pos, float health, float yaw, float pitch) {
+    }
+
+    private static final Map<UUID, java.util.ArrayDeque<Snapshot>> HISTORY = new HashMap<>();
+
+    /** Where the player was about 5 seconds ago (or null). */
+    public static Snapshot rewindPoint(ServerPlayerEntity p) {
+        java.util.ArrayDeque<Snapshot> h = HISTORY.get(p.getUuid());
+        return h == null || h.isEmpty() ? null : h.peekFirst();
+    }
+
+    public static void clearHistory(ServerPlayerEntity p) {
+        HISTORY.remove(p.getUuid());
+    }
+
     private PowerManager() {
     }
 
@@ -76,7 +91,7 @@ public final class PowerManager {
     // ------------------------------------------------------------------ using abilities
 
     public static void use(ServerPlayerEntity p, int slot) {
-        if (p.isSpectator() || !p.isAlive() || (slot != 0 && slot != 1)) return;
+        if (p.isSpectator() || !p.isAlive() || slot < 0 || slot >= Power.SLOTS) return;
         PowerData d = PowerData.get(p);
         Power power = Powers.get(d.selected());
         if (power == null || !d.has(power.id)) {
@@ -84,31 +99,75 @@ public final class PowerManager {
             return;
         }
         int level = Math.max(1, Math.min(Powers.MAX_LEVEL, d.level(power.id)));
+        if (!power.has(slot)) return;
+        String abilityName = power.names[slot];
+        if (!Power.unlocked(slot, level)) {
+            p.sendMessage(Text.literal(abilityName + " unlocks when " + power.name + " reaches level "
+                    + Power.UNLOCK_LEVEL[slot] + " (use Amplifiers).").formatted(Formatting.YELLOW), true);
+            return;
+        }
         String key = power.id + "#" + slot;
         long ready = cd(p).getOrDefault(key, 0L);
-        String abilityName = slot == 0 ? power.primaryName : power.secondaryName;
         if (ready > now && !NO_COOLDOWN.contains(p.getUuid())) {
             double secs = (ready - now) / 20.0;
             p.sendMessage(Text.literal(abilityName + " is recharging: " + String.format("%.1fs", secs)).formatted(Formatting.RED), true);
             return;
         }
-        Ctx c = new Ctx(p, (ServerWorld) p.getEntityWorld(), level, power);
+        int mastery = d.masteryLevel(power.id);
+        Ctx c = new Ctx(p, (ServerWorld) p.getEntityWorld(), level, power, mastery);
         boolean used;
         pendingEffectTicks = 0;
         try {
-            used = (slot == 0 ? power.primary : power.secondary).use(c);
+            used = power.abilities[slot].use(c);
         } catch (Throwable t) {
             PowerAscension.LOG.error("Ability {} of {} crashed", abilityName, power.id, t);
             used = false;
         }
         if (used) {
-            int cooldown = power.cooldown(slot, level);
+            int cooldown = power.cooldown(slot, level, mastery);
             if (pendingEffectTicks > 0) cooldown = Math.max(cooldown, pendingEffectTicks + EFFECT_GAP_TICKS);
             pendingEffectTicks = 0;
             cd(p).put(key, NO_COOLDOWN.contains(p.getUuid()) ? now : now + cooldown);
-            p.sendMessage(Text.literal("✦ " + abilityName + " ✦").withColor(power.color), true);
+            p.sendMessage(Text.literal("\u2726 " + abilityName + " \u2726").withColor(power.color), true);
+            // Mastery XP: about 1 XP per second of the ability's base cooldown
+            addMastery(p, power, Math.max(5, power.cooldowns[slot] / 20));
             sync(p);
         }
+    }
+
+    // ------------------------------------------------------------------ mastery
+
+    /** Adds Mastery XP to a power and celebrates level ups. */
+    public static void addMastery(ServerPlayerEntity p, Power power, int xp) {
+        if (power == null || xp <= 0) return;
+        PowerData d = PowerData.get(p);
+        if (!d.has(power.id)) return;
+        int before = d.masteryLevel(power.id);
+        PowerData next = d.withMasteryXp(power.id, d.masteryXp(power.id) + xp);
+        PowerData.set(p, next);
+        int after = next.masteryLevel(power.id);
+        if (after > before) {
+            ServerWorld w = (ServerWorld) p.getEntityWorld();
+            Vec3d at = p.getEntityPos();
+            int col = Mastery.titleColor(after);
+            Scheduler.repeat(p, 24, age -> {
+                Vec3d pos = p.getEntityPos();
+                Fx.ring(w, Fx.dust(col, 1.4f), pos.add(0, age * 0.1, 0), 1.0, 24, age * 0.4);
+                Fx.ring(w, Fx.dust(power.color, 1.2f), pos.add(0, 2.4 - age * 0.1, 0), 0.8, 18, -age * 0.4);
+            });
+            Fx.p(w, ParticleTypes.TOTEM_OF_UNDYING, at.add(0, 1, 0), 50, 0.4, 0.5);
+            Fx.sound(w, at, SoundEvents.ENTITY_PLAYER_LEVELUP, 1f, 1.5f);
+            p.sendMessage(Text.literal("\u2605 ").withColor(col)
+                    .append(Text.literal(power.name).withColor(power.color))
+                    .append(Text.literal(" Mastery " + after + " (" + Mastery.title(after) + ")").withColor(col))
+                    .append(Text.literal("  +" + Math.round((Mastery.damageMultiplier(after) - 1) * 100) + "% damage").formatted(Formatting.GRAY)), false);
+        }
+    }
+
+    /** Called when a power's hit kills something. */
+    public static void onPowerKill(Ctx c, net.minecraft.entity.LivingEntity victim) {
+        int xp = victim.getMaxHealth() >= 100 ? 60 : 10;
+        addMastery(c.p(), c.power(), xp);
     }
 
     /** Abilities with a lasting effect call this so their cooldown only ends after the effect is over. */
@@ -205,8 +264,10 @@ public final class PowerManager {
         p.sendMessage(Text.literal(prefix).formatted(Formatting.GRAY)
                 .append(Text.literal(power.name).withColor(power.color).formatted(Formatting.BOLD))
                 .append(Text.literal(" [" + power.tier.label + "]").withColor(power.tier.color)), false);
-        p.sendMessage(Text.literal("  R: " + power.primaryName + "  |  G: " + power.secondaryName
+        p.sendMessage(Text.literal("  R: " + power.names[0] + "  |  G: " + power.names[1]
                 + "  |  V: switch power  |  K: power menu").formatted(Formatting.DARK_GRAY), false);
+        p.sendMessage(Text.literal("  Level 2 unlocks " + power.names[2] + " (Z), level 4 unlocks " + power.names[3]
+                + " (H). Use it a lot to raise its Mastery!").formatted(Formatting.DARK_GRAY), false);
     }
 
     public static String roman(int n) {
@@ -221,7 +282,7 @@ public final class PowerManager {
 
     // ------------------------------------------------------------------ syncing
 
-    /** Sends selection, levels and cooldowns to the client HUD. */
+    /** Sends selection, levels, cooldowns and Mastery to the client HUD. */
     public static void sync(ServerPlayerEntity p) {
         PowerData d = PowerData.get(p);
         StringBuilder sb = new StringBuilder();
@@ -231,13 +292,14 @@ public final class PowerManager {
         for (Power power : Powers.all()) {
             if (!d.has(power.id)) continue;
             int lvl = d.level(power.id);
-            long r0 = Math.max(0, cds.getOrDefault(power.id + "#0", 0L) - now);
-            long r1 = Math.max(0, cds.getOrDefault(power.id + "#1", 0L) - now);
+            int mastery = d.masteryLevel(power.id);
             if (!first) sb.append(';');
             first = false;
-            sb.append(power.id).append(':').append(lvl)
-                    .append(':').append(r0).append(':').append(power.cooldown(0, lvl))
-                    .append(':').append(r1).append(':').append(power.cooldown(1, lvl));
+            sb.append(power.id).append(':').append(lvl).append(':').append(d.masteryXp(power.id));
+            for (int slot = 0; slot < Power.SLOTS; slot++) {
+                long rem = Math.max(0, cds.getOrDefault(power.id + "#" + slot, 0L) - now);
+                sb.append(':').append(rem).append(':').append(power.cooldown(slot, lvl, mastery));
+            }
         }
         if (ServerPlayNetworking.canSend(p, SyncS2C.ID)) {
             ServerPlayNetworking.send(p, new SyncS2C(sb.toString()));
@@ -291,7 +353,7 @@ public final class PowerManager {
         Vec3d c = p.getEntityPos();
         Power phoenix = Powers.get("phoenix");
         int lvl = Math.max(1, PowerData.get(p).level("phoenix"));
-        Ctx ctx = new Ctx(p, w, lvl, phoenix);
+        Ctx ctx = new Ctx(p, w, lvl, phoenix, PowerData.get(p).masteryLevel("phoenix"));
         for (LivingEntity e : Targets.enemies(ctx, c, ctx.r(9))) {
             Targets.hit(ctx, e, ctx.dmg(20));
             e.setOnFireFor(10);
@@ -395,6 +457,23 @@ public final class PowerManager {
     public static void tick(MinecraftServer server) {
         now = server.getTicks();
 
+        // "the more you have it": the selected power slowly gains Mastery, and Chronos records history for Rewind
+        for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            if (now % 1200 == 0) {
+                PowerData d = PowerData.get(p);
+                Power sel = Powers.get(d.selected());
+                if (sel != null && d.has(sel.id)) {
+                    addMastery(p, sel, 3);
+                    sync(p);
+                }
+            }
+            if (now % 5 == 0 && PowerData.get(p).has("chronos")) {
+                java.util.ArrayDeque<Snapshot> h = HISTORY.computeIfAbsent(p.getUuid(), u -> new java.util.ArrayDeque<>());
+                h.addLast(new Snapshot(p.getEntityWorld().getRegistryKey(), p.getEntityPos(), p.getHealth(), p.getYaw(), p.getPitch()));
+                while (h.size() > 21) h.removeFirst();
+            }
+        }
+
         List<UUID> flightDone = new ArrayList<>();
         for (Map.Entry<UUID, Long> e : FLIGHT_UNTIL.entrySet()) {
             ServerPlayerEntity p = server.getPlayerManager().getPlayer(e.getKey());
@@ -466,6 +545,7 @@ public final class PowerManager {
         if (TITAN_UNTIL.containsKey(id)) endTitan(p);
         REBIRTH_UNTIL.remove(id);
         BLINK.remove(id);
+        HISTORY.remove(id);
     }
 
     public static void onServerStopping(MinecraftServer server) {

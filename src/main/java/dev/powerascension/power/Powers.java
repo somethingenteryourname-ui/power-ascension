@@ -1,6 +1,9 @@
 package dev.powerascension.power;
 
 import dev.powerascension.power.list.AdeptPowers;
+import dev.powerascension.power.list.ExtraAbilities;
+import dev.powerascension.power.list.NewMythics;
+import dev.powerascension.power.list.NewPowers;
 import dev.powerascension.power.list.LegendaryPowers;
 import dev.powerascension.power.list.MasterPowers;
 import dev.powerascension.power.list.MythicPowers;
@@ -31,6 +34,9 @@ public final class Powers {
         MasterPowers.register();
         LegendaryPowers.register();
         MythicPowers.register();
+        NewPowers.register();
+        NewMythics.register();
+        ExtraAbilities.register();
     }
 
     public static Power add(Power power) {

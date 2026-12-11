@@ -23,6 +23,8 @@ public final class PowerAscensionClient implements ClientModInitializer {
 
     public static KeyBinding primaryKey;
     public static KeyBinding secondaryKey;
+    public static KeyBinding thirdKey;
+    public static KeyBinding ultimateKey;
     public static KeyBinding cycleKey;
     public static KeyBinding menuKey;
 
@@ -34,6 +36,10 @@ public final class PowerAscensionClient implements ClientModInitializer {
                 "key.powerascension.primary", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY));
         secondaryKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.powerascension.secondary", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY));
+        thirdKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.powerascension.third", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY));
+        ultimateKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.powerascension.ultimate", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY));
         cycleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.powerascension.cycle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -64,6 +70,8 @@ public final class PowerAscensionClient implements ClientModInitializer {
 
         while (primaryKey.wasPressed()) ClientPlayNetworking.send(new UseAbilityC2S(0));
         while (secondaryKey.wasPressed()) ClientPlayNetworking.send(new UseAbilityC2S(1));
+        while (thirdKey.wasPressed()) ClientPlayNetworking.send(new UseAbilityC2S(2));
+        while (ultimateKey.wasPressed()) ClientPlayNetworking.send(new UseAbilityC2S(3));
         while (cycleKey.wasPressed()) {
             String next = ClientPowers.next(client.player.isSneaking() ? -1 : 1);
             if (next != null && !next.equals(ClientPowers.selected)) {
@@ -76,6 +84,15 @@ public final class PowerAscensionClient implements ClientModInitializer {
                 client.setScreen(ClientPowers.starterChosen ? new PowerMenuScreen() : new StarterScreen());
             }
         }
+    }
+
+    public static KeyBinding slotKey(int slot) {
+        return switch (slot) {
+            case 0 -> primaryKey;
+            case 1 -> secondaryKey;
+            case 2 -> thirdKey;
+            default -> ultimateKey;
+        };
     }
 
     static void chooseStarter(String id) {
