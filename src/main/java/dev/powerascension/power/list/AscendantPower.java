@@ -391,7 +391,10 @@ final class AscendantPower {
             Targets.setVel(c.p(), Vec3d.ZERO);
             Vec3d eye = c.eye();
             Vec3d look = c.look();
-            Vec3d start = eye.add(look.multiply(1.2)).add(0, -0.3, 0);
+            Vec3d flat = new Vec3d(look.x, 0, look.z);
+            Vec3d right = flat.lengthSquared() < 1e-4 ? new Vec3d(1, 0, 0) : new Vec3d(-flat.z, 0, flat.x).normalize();
+            // from your right hand, so the beam is not edge-on to your own eyes
+            Vec3d start = eye.add(look.multiply(1.4)).add(0, -0.6, 0).add(right.multiply(0.4));
             BlockHitResult hit = c.w().raycast(new RaycastContext(start, eye.add(look.multiply(length)),
                     RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, c.p()));
             Vec3d end = hit.getType() == HitResult.Type.MISS ? eye.add(look.multiply(length)) : hit.getPos();
@@ -405,7 +408,7 @@ final class AscendantPower {
             for (int i = 0; i < beam.length; i++) {
                 Vfx.moveTo(beam[i], middle);
                 float wdt = i < 2 ? outer : core;
-                Quaternionf rot = new Quaternionf(q).rotateY(i % 2 == 0 ? 0f : (float) (Math.PI / 2));
+                Quaternionf rot = new Quaternionf(q).rotateY((float) (i % 2 == 0 ? Math.PI / 4 : -Math.PI / 4));
                 Vfx.scaleTo(beam[i], new Vector3f(wdt, len, wdt), rot, 1);
             }
             // a solid core of light particles along the beam
