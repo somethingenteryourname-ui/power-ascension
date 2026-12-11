@@ -73,7 +73,7 @@ public final class Vfx {
         if (d == null) return null;
         ItemStack stack = new ItemStack(sprite.item());
         stack.set(DataComponentTypes.CUSTOM_MODEL_DATA,
-                new CustomModelDataComponent(List.of(), List.of(), List.of(), List.of(rgb & 0xFFFFFF)));
+                new CustomModelDataComponent(List.of(), List.of(), List.of(), List.of(0xFF000000 | (rgb & 0xFFFFFF))));
         ItemDisplayInvoker inv = (ItemDisplayInvoker) d;
         inv.pa$setItemStack(stack);
         inv.pa$setItemDisplayContext(ItemDisplayContext.NONE);

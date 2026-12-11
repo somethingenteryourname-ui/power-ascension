@@ -13,6 +13,17 @@ import dev.powerascension.util.Targets;
 import dev.powerascension.util.World2;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Hand;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -32,6 +43,8 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 
 /**
@@ -223,6 +236,7 @@ public final class MythicPowers {
                 })
                 .secondary("Star Aegis", "A star-shield bubble: massive protection, orbiting stars fire beams and reflect arrows.", 400, c -> {
                     int dur = c.dur(400);
+                    PowerManager.effectLasts(dur);
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, dur, 3));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, dur, 2));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, dur, 0));
@@ -437,6 +451,7 @@ public final class MythicPowers {
         Powers.add(new Power("ascendant", "Ascendant", asc, Tier.MYTHIC, "Become a god for a while."))
                 .primary("Ascension", "Descend in a pillar of light: golden wings, a halo, flight and godlike strength. Smites monsters near you.", 900, c -> {
                     int dur = c.dur(1200);
+                    PowerManager.effectLasts(dur);
                     PowerManager.startFlight(c.p(), dur);
                     PowerManager.grantBlastImmunity(c.p(), dur);
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, dur, 4));
@@ -514,7 +529,7 @@ public final class MythicPowers {
                     });
                     return true;
                 })
-                .secondary("Judgment", "Pillars of holy light and lightning smite every monster in a huge area.", 300, c -> {
+                .secondary("Judgment", "Pillars of holy light smite every monster in a huge area. Kills drop Looting V loot, piled at your feet.", 300, c -> {
                     List<LivingEntity> foes = new ArrayList<>(Targets.enemies(c, c.pos(), c.r(96)));
                     if (foes.isEmpty()) {
                         c.p().sendMessage(net.minecraft.text.Text.literal("No monsters to judge."), true);
@@ -539,13 +554,61 @@ public final class MythicPowers {
                             Vec3d at = e.getEntityPos();
                             smite(c, at, gold);
                             boolean undead = e.getType().isIn(EntityTypeTags.UNDEAD);
-                            Targets.hit(c, e, c.dmg(undead ? 180 : 120));
                             e.setOnFireFor(8);
+                            lootingHit(c, e, c.dmg(undead ? 180 : 120));
                         }
                     });
                     c.p().sendMessage(net.minecraft.text.Text.literal("Judgment falls on " + list.size() + " monsters.").withColor(asc), true);
                     return true;
                 });
+    }
+
+    /**
+     * Hits as if you held a Looting V weapon, and if it dies, everything it drops
+     * (items and XP) is pulled into a pile right where you are standing.
+     */
+    private static void lootingHit(Ctx c, LivingEntity e, float dmg) {
+        ServerPlayerEntity p = c.p();
+        Box near = e.getBoundingBox().expand(3.0);
+        Set<Entity> before = new HashSet<>(c.w().getEntitiesByClass(Entity.class, near,
+                x -> x instanceof ItemEntity || x instanceof ExperienceOrbEntity));
+        ItemStack held = p.getMainHandStack();
+        ItemStack blade = new ItemStack(Items.NETHERITE_SWORD);
+        try {
+            RegistryEntry<Enchantment> looting = c.w().getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.LOOTING);
+            blade.addEnchantment(looting, 5);
+        } catch (Throwable ignored) {
+        }
+        p.setStackInHand(Hand.MAIN_HAND, blade);
+        try {
+            Targets.hit(c, e, dmg);
+        } finally {
+            p.setStackInHand(Hand.MAIN_HAND, held);
+        }
+        if (e.isAlive()) return;
+        Vec3d corpse = e.getEntityPos();
+        // gather now (item drops) and again later (XP orbs drop when the death animation ends)
+        for (int delay : new int[]{1, 22}) {
+            Scheduler.later(p, delay, () -> {
+                Box area = Box.of(corpse, 6, 6, 6);
+                List<Entity> drops = c.w().getEntitiesByClass(Entity.class, area,
+                        x -> (x instanceof ItemEntity || x instanceof ExperienceOrbEntity) && !before.contains(x));
+                Vec3d pile = p.getEntityPos();
+                for (Entity drop : drops) {
+                    before.add(drop);
+                    Vec3d from = drop.getEntityPos();
+                    Vec3d to = pile.add(Fx.rand(-1.2, 1.2), 0.3, Fx.rand(-1.2, 1.2));
+                    Fx.line(c.w(), Fx.dust(0xFFD24A, 0.9f), from.add(0, 0.3, 0), to, 0.6, 1, 0.02);
+                    drop.setVelocity(Vec3d.ZERO);
+                    drop.refreshPositionAfterTeleport(to);
+                    if (drop instanceof ItemEntity item) item.setPickupDelay(10);
+                }
+                if (!drops.isEmpty()) {
+                    Fx.p(c.w(), ParticleTypes.TOTEM_OF_UNDYING, pile.add(0, 0.5, 0), 10, 0.6, 0.1);
+                    Fx.sound(c.w(), pile, SoundEvents.ENTITY_ITEM_PICKUP, 0.5f, 1.4f);
+                }
+            });
+        }
     }
 
     private static void smite(Ctx c, Vec3d at, int gold) {

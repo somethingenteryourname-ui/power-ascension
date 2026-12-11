@@ -54,6 +54,7 @@ public final class LegendaryPowers {
                 .primary("Black Hole", "Open a black hole that drags in mobs, items and blocks, then implodes.", 600, c -> {
                     Vec3d center = Targets.lookPoint(c, c.r(32)).add(0, 1.5, 0);
                     int dur = c.dur(120);
+                    PowerManager.effectLasts(dur);
                     double pull = c.r(14);
                     Fx.sound(c.w(), center, SoundEvents.BLOCK_END_PORTAL_SPAWN, 1.5f, 0.5f);
                     Fx.sound(c.w(), center, SoundEvents.ENTITY_WARDEN_SONIC_CHARGE, 2f, 0.5f);
@@ -227,6 +228,7 @@ public final class LegendaryPowers {
         Powers.add(new Power("phoenix", "Phoenix", phoenix, Tier.LEGENDARY, "Wings of fire and life after death."))
                 .primary("Wings of Fire", "Grow burning wings and fly freely for a while.", 900, c -> {
                     int dur = c.dur(400);
+                    PowerManager.effectLasts(dur);
                     PowerManager.startFlight(c.p(), dur);
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, dur + 200, 0));
                     Targets.setVel(c.p(), new Vec3d(0, 0.8, 0));
@@ -247,6 +249,7 @@ public final class LegendaryPowers {
                 })
                 .secondary("Rebirth", "For a minute, if you would die you burst back to life in a fire nova.", 1800, c -> {
                     int dur = c.dur(1200);
+                    PowerManager.effectLasts(dur);
                     PowerManager.startRebirth(c.p(), dur);
                     Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.5f, 0.8f);
                     Fx.p(c.w(), ParticleTypes.TOTEM_OF_UNDYING, c.chest(), 60, 0.4, 0.5);
@@ -271,6 +274,7 @@ public final class LegendaryPowers {
                 .primary("Time Stop", "Freeze every enemy and arrow around you in time.", 700, c -> {
                     double r = c.r(20);
                     int dur = c.dur(120);
+                    PowerManager.effectLasts(dur);
                     List<LivingEntity> foes = Targets.enemies(c, c.pos(), r);
                     List<ProjectileEntity> shots = c.w().getEntitiesByClass(ProjectileEntity.class, Box.of(c.pos(), r * 2, r * 2, r * 2),
                             pr -> pr.getOwner() != c.p());
@@ -327,6 +331,7 @@ public final class LegendaryPowers {
                 })
                 .secondary("Haste of Ages", "Move, mine and fight at unnatural speed.", 900, c -> {
                     int dur = c.dur(400);
+                    PowerManager.effectLasts(dur);
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, dur, 2));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, dur, 2));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, dur, 1));
@@ -349,6 +354,7 @@ public final class LegendaryPowers {
                 .primary("Titan Form", "Grow huge: more hearts, more damage, longer reach, climb blocks.", 1200, c -> {
                     if (PowerManager.isTitan(c.p())) return false;
                     int dur = c.dur(500);
+                    PowerManager.effectLasts(dur);
                     PowerManager.startTitan(c.p(), dur, 1.5 + 0.15 * (c.level() - 1));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, dur, 0));
                     Fx.sound(c.w(), c.pos(), SoundEvents.ENTITY_RAVAGER_ROAR, 1.5f, 0.5f);

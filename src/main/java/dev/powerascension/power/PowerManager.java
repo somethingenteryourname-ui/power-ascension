@@ -54,6 +54,10 @@ public final class PowerManager {
     public static final Identifier TITAN_STEP = PowerAscension.id("titan_step");
 
     private static long now;
+    /** Set by an ability while it runs: how long its effect lasts, so the cooldown can't end first. */
+    private static int pendingEffectTicks;
+    /** Gap after an effect ends before you can use it again. */
+    public static final int EFFECT_GAP_TICKS = 100;
 
     public record BlinkMark(RegistryKey<World> world, Vec3d pos, long time) {
     }
@@ -90,6 +94,7 @@ public final class PowerManager {
         }
         Ctx c = new Ctx(p, (ServerWorld) p.getEntityWorld(), level, power);
         boolean used;
+        pendingEffectTicks = 0;
         try {
             used = (slot == 0 ? power.primary : power.secondary).use(c);
         } catch (Throwable t) {
@@ -97,10 +102,18 @@ public final class PowerManager {
             used = false;
         }
         if (used) {
-            cd(p).put(key, NO_COOLDOWN.contains(p.getUuid()) ? now : now + power.cooldown(slot, level));
+            int cooldown = power.cooldown(slot, level);
+            if (pendingEffectTicks > 0) cooldown = Math.max(cooldown, pendingEffectTicks + EFFECT_GAP_TICKS);
+            pendingEffectTicks = 0;
+            cd(p).put(key, NO_COOLDOWN.contains(p.getUuid()) ? now : now + cooldown);
             p.sendMessage(Text.literal("✦ " + abilityName + " ✦").withColor(power.color), true);
             sync(p);
         }
+    }
+
+    /** Abilities with a lasting effect call this so their cooldown only ends after the effect is over. */
+    public static void effectLasts(int ticks) {
+        pendingEffectTicks = Math.max(pendingEffectTicks, ticks);
     }
 
     public static void select(ServerPlayerEntity p, String id) {

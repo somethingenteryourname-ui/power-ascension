@@ -198,6 +198,7 @@ public final class AdeptPowers {
         Powers.add(new Power("shadow", "Shadow", shadow, Tier.ADEPT, "Become one with the dark."))
                 .primary("Vanish", "Turn invisible and fast. Monsters lose track of you.", 400, c -> {
                     int dur = c.dur(300);
+                    PowerManager.effectLasts(dur);
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, dur, 0, false, false, true));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, dur, 1, false, false, true));
                     for (MobEntity m : c.w().getEntitiesByClass(MobEntity.class, Box.of(c.pos(), 64, 32, 64), x -> x.getTarget() == c.p())) {
@@ -242,6 +243,7 @@ public final class AdeptPowers {
         int tide = 0x2E86FF;
         Powers.add(new Power("tide", "Tidecaller", tide, Tier.ADEPT, "The ocean fights for you."))
                 .primary("Ocean's Blessing", "Breathe and swim like a sea creature, and see underwater.", 600, c -> {
+                    PowerManager.effectLasts(c.dur(1200));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, c.dur(3600), 0));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, c.dur(1200), 0));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.CONDUIT_POWER, c.dur(1200), 0));

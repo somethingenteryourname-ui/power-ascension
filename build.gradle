@@ -39,3 +39,22 @@ java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
+
+// ---------------------------------------------------------------- visual test
+// Runs the real game (with the built jar) on GitHub, uses the Mythic powers and takes screenshots.
+configurations {
+    fxTestMods {
+        transitive = false
+    }
+}
+
+dependencies {
+    fxTestMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+tasks.register('runFxTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    dependsOn tasks.named('remapJar')
+    mods.from(configurations.fxTestMods)
+    mods.from(tasks.named('remapJar').flatMap { it.archiveFile })
+    jvmArgs.add("-Dfabric.client.gametest")
+}

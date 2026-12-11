@@ -74,7 +74,7 @@ public final class PowerHud {
             ctx.fill(bx, by, bx + barW, by + 10, col);
             ctx.drawText(tr, Text.literal("READY"), bx + (barW - tr.getWidth("READY")) / 2, y, 0xFFFFFFFF, true);
         } else {
-            float f = total <= 0 ? 1f : 1f - rem / (float) total;
+            float f = total <= 0 ? 1f : Math.max(0f, Math.min(1f, 1f - rem / (float) total));
             ctx.fill(bx, by, bx + Math.round(barW * f), by + 10, 0xFF5A5A5A);
             String secs = String.format("%.1fs", rem / 20f);
             ctx.drawText(tr, Text.literal(secs), bx + (barW - tr.getWidth(secs)) / 2, y, 0xFFFF8080, true);

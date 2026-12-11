@@ -2,6 +2,7 @@ package dev.powerascension.power.list;
 
 import dev.powerascension.power.Ctx;
 import dev.powerascension.power.Power;
+import dev.powerascension.power.PowerManager;
 import dev.powerascension.power.Powers;
 import dev.powerascension.power.Tier;
 import dev.powerascension.util.Fx;
@@ -291,6 +292,7 @@ public final class MasterPowers {
         Powers.add(new Power("lifebloom", "Life Bloom", bloom, Tier.MASTER, "Overflowing life force."))
                 .primary("Rejuvenate", "Fully heal, cleanse bad effects, fill hunger and gain extra hearts.", 400, c -> {
                     c.p().setHealth(c.p().getMaxHealth());
+                    PowerManager.effectLasts(c.dur(200));
                     for (StatusEffectInstance inst : new ArrayList<>(c.p().getStatusEffects())) {
                         if (inst.getEffectType().value().getCategory() == StatusEffectCategory.HARMFUL) {
                             c.p().removeStatusEffect(inst.getEffectType());
@@ -316,6 +318,7 @@ public final class MasterPowers {
                     Vec3d center = c.pos();
                     double r = c.r(8);
                     int dur = c.dur(200);
+                    PowerManager.effectLasts(dur);
                     Fx.sound(c.w(), center, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, 1.5f, 0.8f);
                     Scheduler.repeat(c.p(), dur, age -> {
                         Fx.ring(c.w(), Fx.dust(bloom, 1.6f), center.add(0, 0.15, 0), r, 64, age * 0.05);
@@ -383,6 +386,7 @@ public final class MasterPowers {
                 })
                 .secondary("Anti-Gravity", "Launch upward. Float, leap huge distances and never take fall damage.", 300, c -> {
                     int dur = c.dur(400);
+                    PowerManager.effectLasts(dur);
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, dur, 3));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, dur, 0));
                     Targets.setVel(c.p(), new Vec3d(c.look().x * 0.5, 1.2, c.look().z * 0.5));

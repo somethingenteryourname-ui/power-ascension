@@ -2,6 +2,7 @@ package dev.powerascension.power.list;
 
 import dev.powerascension.power.Ctx;
 import dev.powerascension.power.Power;
+import dev.powerascension.power.PowerManager;
 import dev.powerascension.power.Powers;
 import dev.powerascension.power.Tier;
 import dev.powerascension.util.Bolt;
@@ -103,6 +104,7 @@ public final class StarterPowers {
         Powers.add(new Power("stoneskin", "Stoneskin", stone, Tier.STARTER, "Your skin hardens like rock."))
                 .primary("Harden", "Turn your skin to stone: big damage resistance, a little slower.", 300, c -> {
                     int amp = c.level() >= 4 ? 2 : 1;
+                    PowerManager.effectLasts(c.dur(200));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, c.dur(200), amp));
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, c.dur(200), 0));
                     BlockState ground = c.w().getBlockState(c.p().getBlockPos().down());
@@ -180,6 +182,7 @@ public final class StarterPowers {
                 })
                 .secondary("Static Charge", "Gain speed and zap enemies that get close.", 240, c -> {
                     int dur = c.dur(160);
+                    PowerManager.effectLasts(dur);
                     c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, dur, 1));
                     Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 0.6f, 2f);
                     Scheduler.repeat(c.p(), dur, age -> {

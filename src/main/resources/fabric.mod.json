@@ -16,6 +16,9 @@
     ],
     "client": [
       "dev.powerascension.client.PowerAscensionClient"
+    ],
+    "fabric-client-gametest": [
+      "dev.powerascension.client.test.PowerFxGameTest"
     ]
   },
   "depends": {

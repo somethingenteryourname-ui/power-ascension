@@ -41,6 +41,8 @@ public final class ClientPowers {
                     e.totalPrimary = Integer.parseInt(f[3]);
                     e.remSecondary = Integer.parseInt(f[4]);
                     e.totalSecondary = Integer.parseInt(f[5]);
+                    e.totalPrimary = Math.max(e.totalPrimary, e.remPrimary);
+                    e.totalSecondary = Math.max(e.totalSecondary, e.remSecondary);
                     OWNED.put(f[0], e);
                 } catch (NumberFormatException ignored) {
                 }
