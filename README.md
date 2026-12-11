@@ -272,9 +272,9 @@ Iron Block | Power Shard | Iron Block
 
 ### Mythic (uses a Cosmic Singularity + 2 Nether Stars)
 
-**Supernova** - Become a dying star. Extremely destructive!  
-- **R: Supernova** (120s) - Gather the power of a star, then explode. You are shielded from the blast.  
-- **G: Star Shield** (45s) - Orbiting stars shield you, burn nearby enemies and destroy incoming arrows.
+**Supernova** - Become a dying star. Wipes out everything around you!  
+- **R: Supernova** (30s) - Rise up, charge the power of a star and detonate. Enormous blast, you take no damage.  
+- **G: Star Aegis** (20s) - A star-shield bubble: massive protection, orbiting stars fire beams and reflect arrows.
 
 **Supernova Crystal recipe**
 ```
@@ -283,9 +283,9 @@ Netherite Block | Cosmic Singularity | Netherite Block
 End Crystal | Nether Star | End Crystal
 ```
 
-**Cataclysm** - Rain fire from the sky. Extremely destructive!  
-- **R: Meteor Storm** (90s) - Call down a storm of exploding meteors where you aim.  
-- **G: Earth Rend** (45s) - Split the ground: a line of explosions races forward.
+**Cataclysm** - Rain fire from the sky. Wrecks the land!  
+- **R: Meteor Storm** (25s) - Darken the sky and rain flaming meteors on your target, ending with one giant extinction meteor.  
+- **G: Earth Rend** (12s) - Split the earth: a glowing fissure races forward, erupting in explosions and pillars of fire.
 
 **Cataclysm Crystal recipe**
 ```
@@ -294,9 +294,9 @@ Netherite Block | Cosmic Singularity | Netherite Block
 Fire Charge | Nether Star | Fire Charge
 ```
 
-**Ascendant** - Become a god for a little while.  
-- **R: Ascension** (180s) - Descend in a pillar of light: fly, and gain godlike strength and protection.  
-- **G: Judgment** (60s) - Smite every monster for a huge distance around you.
+**Ascendant** - Become a god for a while.  
+- **R: Ascension** (45s) - Descend in a pillar of light: golden wings, a halo, flight and godlike strength. Smites monsters near you.  
+- **G: Judgment** (15s) - Pillars of holy light and lightning smite every monster in a huge area.
 
 **Ascendant Crystal recipe**
 ```
@@ -374,6 +374,10 @@ Power Shard | End Crystal | Power Shard
 Shulker Shell | Infused Core | Shulker Shell
 ```
 
+
+## Effects and sounds
+
+Mythic powers use real 3D effects instead of only particles: glowing flares, expanding shockwave rings, pillars of light, lightning bolts, golden wings and a halo, and flaming rock meteors that tumble out of the sky. They also have their own sounds (supernova blast, meteor whoosh and impact, earth splitting, holy choir). It's all built into the mod, so you don't need a separate resource pack. Your own Mythic explosions, fire and lightning can't hurt you.
 
 ## Commands
 

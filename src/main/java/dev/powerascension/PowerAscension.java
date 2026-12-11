@@ -1,6 +1,9 @@
 package dev.powerascension;
 
+import dev.powerascension.fx.FxItems;
+import dev.powerascension.fx.Vfx;
 import dev.powerascension.item.ModItems;
+import dev.powerascension.sound.ModSounds;
 import dev.powerascension.net.Net;
 import dev.powerascension.power.PowerData;
 import dev.powerascension.power.PowerManager;
@@ -10,9 +13,11 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
@@ -32,6 +37,8 @@ public final class PowerAscension implements ModInitializer {
         Powers.init();
         PowerData.init();
         ModItems.init();
+        FxItems.init();
+        ModSounds.init();
         Net.initCommon();
         Net.initServerReceivers();
 
@@ -40,6 +47,7 @@ public final class PowerAscension implements ModInitializer {
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Scheduler.tick();
+            Vfx.tick();
             PowerManager.tick(server);
         });
 
@@ -52,6 +60,11 @@ public final class PowerAscension implements ModInitializer {
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
                 PowerManager.sync(newPlayer));
 
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !(entity instanceof ServerPlayerEntity player && PowerManager.isBlastImmune(player)
+                        && (source.isIn(DamageTypeTags.IS_EXPLOSION) || source.isIn(DamageTypeTags.IS_FIRE)
+                        || source.isIn(DamageTypeTags.IS_LIGHTNING))));
+
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity player) {
                 return !PowerManager.tryRebirth(player);
@@ -59,9 +72,12 @@ public final class PowerAscension implements ModInitializer {
             return true;
         });
 
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> Vfx.onEntityLoad(entity));
+
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             PowerManager.onServerStopping(server);
             Scheduler.clear();
+            Vfx.clearAll();
         });
 
         LOG.info("Power Ascension loaded with {} powers.", Powers.all().size());

@@ -1,0 +1,65 @@
+{
+  "supernova_blast": {
+    "sounds": [
+      {
+        "name": "powerascension:supernova_blast",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.powerascension.supernova_blast"
+  },
+  "power_charge": {
+    "sounds": [
+      {
+        "name": "powerascension:power_charge",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.powerascension.power_charge"
+  },
+  "meteor_whoosh": {
+    "sounds": [
+      {
+        "name": "powerascension:meteor_whoosh",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.powerascension.meteor_whoosh"
+  },
+  "meteor_impact": {
+    "sounds": [
+      {
+        "name": "powerascension:meteor_impact",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.powerascension.meteor_impact"
+  },
+  "holy_choir": {
+    "sounds": [
+      {
+        "name": "powerascension:holy_choir",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.powerascension.holy_choir"
+  },
+  "earth_rend": {
+    "sounds": [
+      {
+        "name": "powerascension:earth_rend",
+        "attenuation_distance": 64
+      }
+    ],
+    "subtitle": "subtitles.powerascension.earth_rend"
+  },
+  "smite": {
+    "sounds": [
+      {
+        "name": "powerascension:smite",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.powerascension.smite"
+  }
+}

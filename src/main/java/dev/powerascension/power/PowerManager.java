@@ -44,6 +44,7 @@ public final class PowerManager {
     private static final Map<UUID, Long> TITAN_UNTIL = new HashMap<>();
     private static final Map<UUID, BlinkMark> BLINK = new HashMap<>();
     private static final Set<UUID> NO_COOLDOWN = new HashSet<>();
+    private static final Map<UUID, Long> BLAST_IMMUNE = new HashMap<>();
 
     public static final Identifier TITAN_SCALE = PowerAscension.id("titan_scale");
     public static final Identifier TITAN_HEALTH = PowerAscension.id("titan_health");
@@ -339,6 +340,17 @@ public final class PowerManager {
         if (inst != null) inst.removeModifier(id);
     }
 
+    /** Your own mythic explosions, fire and lightning can't hurt you for this long. */
+    public static void grantBlastImmunity(ServerPlayerEntity p, int ticks) {
+        long until = now + ticks;
+        BLAST_IMMUNE.merge(p.getUuid(), until, Math::max);
+    }
+
+    public static boolean isBlastImmune(ServerPlayerEntity p) {
+        Long until = BLAST_IMMUNE.get(p.getUuid());
+        return until != null && until > now;
+    }
+
     public static void saveBlink(ServerPlayerEntity p) {
         BLINK.put(p.getUuid(), new BlinkMark(p.getEntityWorld().getRegistryKey(), p.getEntityPos(), now));
     }
@@ -408,6 +420,7 @@ public final class PowerManager {
         }
 
         REBIRTH_UNTIL.values().removeIf(until -> until <= now);
+        BLAST_IMMUNE.values().removeIf(until -> until <= now);
     }
 
     public static void onJoin(ServerPlayerEntity p, MinecraftServer server) {
@@ -448,6 +461,7 @@ public final class PowerManager {
         FLIGHT_UNTIL.clear();
         TITAN_UNTIL.clear();
         REBIRTH_UNTIL.clear();
+        BLAST_IMMUNE.clear();
         BLINK.clear();
     }
 }

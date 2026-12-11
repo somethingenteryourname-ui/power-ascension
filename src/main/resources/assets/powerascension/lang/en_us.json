@@ -36,5 +36,20 @@
   "item.powerascension.titan_crystal": "Titan Crystal",
   "item.powerascension.supernova_crystal": "Supernova Crystal",
   "item.powerascension.cataclysm_crystal": "Cataclysm Crystal",
-  "item.powerascension.ascendant_crystal": "Ascendant Crystal"
+  "item.powerascension.ascendant_crystal": "Ascendant Crystal",
+  "item.powerascension.fx_flare": "Power Effect (flare)",
+  "item.powerascension.fx_ring": "Power Effect (ring)",
+  "item.powerascension.fx_shell": "Power Effect (shell)",
+  "item.powerascension.fx_pillar": "Power Effect (pillar)",
+  "item.powerascension.fx_bolt": "Power Effect (bolt)",
+  "item.powerascension.fx_wing": "Power Effect (wing)",
+  "item.powerascension.fx_star": "Power Effect (star)",
+  "item.powerascension.fx_fissure": "Power Effect (fissure)",
+  "subtitles.powerascension.supernova_blast": "Supernova explodes",
+  "subtitles.powerascension.power_charge": "Power charging",
+  "subtitles.powerascension.meteor_whoosh": "Meteor falls",
+  "subtitles.powerascension.meteor_impact": "Meteor impacts",
+  "subtitles.powerascension.holy_choir": "Heavenly choir",
+  "subtitles.powerascension.earth_rend": "Earth splits",
+  "subtitles.powerascension.smite": "Divine smite"
 }

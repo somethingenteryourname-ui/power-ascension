@@ -4,18 +4,27 @@
   "version": "${version}",
   "name": "Power Ascension",
   "description": "Pick a starter superpower, then craft stronger powers and upgrades. Every power has two abilities with big, colorful animations.",
-  "authors": ["Vorinity_"],
+  "authors": [
+    "Vorinity_"
+  ],
   "license": "All-Rights-Reserved",
   "icon": "assets/powerascension/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.powerascension.PowerAscension"],
-    "client": ["dev.powerascension.client.PowerAscensionClient"]
+    "main": [
+      "dev.powerascension.PowerAscension"
+    ],
+    "client": [
+      "dev.powerascension.client.PowerAscensionClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.17.0",
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "powerascension.mixins.json"
+  ]
 }
