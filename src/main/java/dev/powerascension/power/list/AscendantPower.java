@@ -1,0 +1,693 @@
+package dev.powerascension.power.list;
+
+import dev.powerascension.fx.Vfx;
+import dev.powerascension.mixin.DisplayEntityInvoker;
+import dev.powerascension.power.Ctx;
+import dev.powerascension.power.Power;
+import dev.powerascension.power.PowerManager;
+import dev.powerascension.power.Powers;
+import dev.powerascension.power.Tier;
+import dev.powerascension.sound.ModSounds;
+import dev.powerascension.util.Fx;
+import dev.powerascension.util.Scheduler;
+import dev.powerascension.util.Targets;
+import dev.powerascension.util.World2;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.DisplayEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.EntityTypeTags;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Ascendant, the god-tier Mythic. Five abilities:
+ * Ascension (become an angel), Judgment (smite everything far around you),
+ * Divine Aegis (a holy shield bubble), Seraph's Wrath (a colossal aimed beam of holy light)
+ * and Rapture (a pillar from the heavens that erases a huge crater out of the world).
+ */
+final class AscendantPower {
+
+    static final int LIGHT = 0xFFE9A0;
+    static final int GOLD = 0xFFC83A;
+    static final int WHITE = 0xFFFFFF;
+
+    private AscendantPower() {
+    }
+
+    static void register() {
+        Power power = new Power("ascendant", "Ascendant", LIGHT, Tier.MYTHIC, "Become a god.");
+        Powers.add(power);
+        power.primary("Ascension",
+                        "A colossal pillar of light lifts you up and you burst into an angel: four golden wings, a double halo, "
+                                + "flight and godlike strength for over a minute. The burst blasts monsters far away, and holy lances strike "
+                                + "every monster near you each second.", 1500, AscendantPower::ascension)
+                .secondary("Judgment",
+                        "A giant holy sigil opens in the sky. Every monster in a gigantic area is lifted up and frozen, struck one by one "
+                                + "by pillars of light, then a final wave of light washes over the land. Kills drop Looting V loot at your feet.",
+                        400, AscendantPower::judgment)
+                .third("Divine Aegis",
+                        "A huge golden dome surrounds you: 30 golden hearts that refill, monsters that touch it are burned and thrown "
+                                + "back, and arrows and fireballs that enter it turn to light.", 700, AscendantPower::aegis)
+                .ultimate("Seraph's Wrath",
+                        "You rise into the air on six blazing wings and fire a colossal beam of holy light wherever you look. "
+                                + "Everything in its path is burned and smitten, and the spot it hits erupts with golden blasts.",
+                        1200, AscendantPower::seraphsWrath)
+                .fifth("Rapture",
+                        "The sky splits open above where you aim. After a warning, a gigantic pillar of light slams down and erases "
+                                + "everything in a huge area: blocks, trees, hills and monsters, leaving a giant smoking crater.",
+                        1800, AscendantPower::rapture);
+    }
+
+    // ================================================================== 1. ASCENSION
+
+    private static boolean ascension(Ctx c) {
+        int dur = c.dur(1500);
+        PowerManager.effectLasts(dur);
+        PowerManager.startFlight(c.p(), dur);
+        PowerManager.grantBlastImmunity(c.p(), dur);
+        StatusEffectInstance[] buffs = {
+                new StatusEffectInstance(StatusEffects.STRENGTH, dur, 5),
+                new StatusEffectInstance(StatusEffects.RESISTANCE, dur, 3),
+                new StatusEffectInstance(StatusEffects.REGENERATION, dur, 4),
+                new StatusEffectInstance(StatusEffects.SPEED, dur, 2),
+                new StatusEffectInstance(StatusEffects.HASTE, dur, 2),
+                new StatusEffectInstance(StatusEffects.JUMP_BOOST, dur, 2),
+                new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, dur, 0),
+                new StatusEffectInstance(StatusEffects.ABSORPTION, dur, 7),
+                new StatusEffectInstance(StatusEffects.NIGHT_VISION, dur, 0, false, false, true)};
+        for (StatusEffectInstance b : buffs) c.p().addStatusEffect(b);
+        c.p().setHealth(c.p().getMaxHealth());
+        c.p().getHungerManager().setFoodLevel(20);
+
+        Vec3d base = c.pos();
+        Fx.sound(c.w(), base, ModSounds.HOLY_CHOIR, 5f, 0.9f);
+        Fx.sound(c.w(), base, SoundEvents.BLOCK_BEACON_ACTIVATE, 4f, 0.6f);
+
+        // a spinning holy sigil forms on the ground under you
+        sigil(c, base.add(0, 0.15, 0), (float) c.r(14), 40);
+        // the pillar of light from the heavens, then you are lifted up in it
+        MythicPowers.pillar(c, base, GOLD, 14f, 180f, 8, 24, 20);
+        MythicPowers.pillar(c, base, WHITE, 5f, 180f, 8, 24, 20);
+        Scheduler.repeat(c.p(), 20, age -> {
+            Targets.setVel(c.p(), new Vec3d(0, 0.42, 0));
+            Fx.spiral(c.w(), ParticleTypes.END_ROD, c.pos(), 2.5, 4, 1.5, 24, age * 0.35);
+            if (age % 4 == 0) Fx.p(c.w(), Fx.dust(GOLD, 1.0f), c.pos().add(0, 1, 0), 20, 2.0, 0.05);
+        });
+
+        // the burst: you become an angel
+        Scheduler.later(c.p(), 20, () -> {
+            Vec3d at = c.chest();
+            MythicPowers.flash(c, at, Vfx.Sprite.FLARE, WHITE, 26f, 2, 3, 18);
+            MythicPowers.flash(c, at, Vfx.Sprite.STAR, GOLD, 40f, 3, 2, 18);
+            MythicPowers.ringWave(c, at, GOLD, (float) c.r(45) * 2f, 18, new Quaternionf());
+            MythicPowers.ringWave(c, at, WHITE, (float) c.r(30) * 2f, 14, new Quaternionf().rotateX((float) Math.toRadians(90)));
+            Fx.p(c.w(), ParticleTypes.TOTEM_OF_UNDYING, at, 400, 1.5, 1.4);
+            Fx.sphereVel(c.w(), Fx.dust(LIGHT, 1.2f), at, 2, 120, 1.2);
+            Fx.sound(c.w(), at, ModSounds.SUPERNOVA_BLAST, 3f, 1.6f);
+            Fx.sound(c.w(), at, SoundEvents.ITEM_TOTEM_USE, 2f, 0.8f);
+            for (LivingEntity e : Targets.enemies(c, c.pos(), c.r(40))) {
+                Targets.hit(c, e, c.dmg(45));
+                Targets.knockFrom(e, c.pos(), 3.0, 1.0);
+                e.setOnFireFor(6);
+            }
+        });
+
+        // halo (two rings) and four wings that follow you
+        int life = dur + 10;
+        DisplayEntity halo = Vfx.sprite(c.w(), c.pos(), Vfx.Sprite.RING, GOLD, DisplayEntity.BillboardMode.FIXED, 0.01f, life);
+        DisplayEntity halo2 = Vfx.sprite(c.w(), c.pos(), Vfx.Sprite.RING, WHITE, DisplayEntity.BillboardMode.FIXED, 0.01f, life);
+        DisplayEntity haloGlow = Vfx.glow(c.w(), c.pos(), Vfx.Sprite.FLARE, GOLD, 0.01f, life);
+        DisplayEntity backGlow = Vfx.glow(c.w(), c.pos(), Vfx.Sprite.FLARE, LIGHT, 0.01f, life);
+        for (DisplayEntity d : new DisplayEntity[]{halo, halo2, haloGlow, backGlow}) follow(d);
+        Wings wings = new Wings(c, 2, 0xFFF3C8, 2.9f, life);
+
+        Scheduler.run(c.p(), age -> {
+            boolean active = PowerManager.isFlying(c.p()) && age < dur;
+            if (!active) {
+                for (DisplayEntity d : new DisplayEntity[]{halo, halo2, haloGlow, backGlow}) Vfx.kill(d);
+                wings.kill();
+                MythicPowers.flash(c, c.chest(), Vfx.Sprite.FLARE, GOLD, 8f, 2, 1, 12);
+                Fx.p(c.w(), ParticleTypes.END_ROD, c.chest(), 80, 1.2, 0.2);
+                Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_BEACON_DEACTIVATE, 2f, 1.2f);
+                return true;
+            }
+            Vec3d p = c.p().getEntityPos();
+            float h = c.p().getHeight();
+            Vfx.moveTo(halo, p.add(0, h + 0.35, 0));
+            Vfx.moveTo(halo2, p.add(0, h + 0.55, 0));
+            Vfx.moveTo(haloGlow, p.add(0, h + 0.4, 0));
+            Vfx.moveTo(backGlow, wings.shoulders());
+            wings.update(age);
+            if (age % 2 == 0) {
+                Vfx.scaleTo(halo, new Vector3f(0.8f, 1, 0.8f), new Quaternionf().rotateY(age * 0.06f), 2);
+                Vfx.scaleTo(halo2, new Vector3f(0.5f, 1, 0.5f), new Quaternionf().rotateY(-age * 0.09f), 2);
+                Vfx.scaleTo(haloGlow, 1.2f + (float) Math.sin(age * 0.2) * 0.2f, 2);
+                Vfx.scaleTo(backGlow, 3.2f + (float) Math.sin(age * 0.1) * 0.4f, 2);
+            }
+            if (age % 3 == 0) {
+                Fx.p(c.w(), ParticleTypes.END_ROD, wings.shoulders(), 3, 1.2, 0.02);
+                Fx.p(c.w(), Fx.dust(LIGHT, 0.8f), p.add(0, 0.2, 0), 4, 0.4, 0.0);
+            }
+            // holy lances: every monster near you gets struck from the sky
+            if (age > 20 && age % 15 == 0) {
+                List<LivingEntity> foes = Targets.enemies(c, p, c.r(28));
+                foes.sort(Comparator.comparingDouble(e -> e.squaredDistanceTo(c.p())));
+                for (int i = 0; i < Math.min(10, foes.size()); i++) {
+                    LivingEntity e = foes.get(i);
+                    Vec3d ep = e.getEntityPos();
+                    MythicPowers.pillar(c, ep, GOLD, 1.8f, 40f, 1, 3, 6);
+                    MythicPowers.flash(c, ep.add(0, 1, 0), Vfx.Sprite.FLARE, WHITE, 3f, 1, 1, 6);
+                    Fx.line(c.w(), Fx.dust(GOLD, 1.0f), wings.shoulders(), ep.add(0, 1, 0), 0.8, 1, 0.05);
+                    Fx.p(c.w(), ParticleTypes.END_ROD, ep.add(0, 1, 0), 14, 0.3, 0.2);
+                    Targets.hit(c, e, c.dmg(30));
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 60, 0));
+                    e.setOnFireFor(3);
+                    if (c.p().getHealth() < c.p().getMaxHealth()) c.p().heal(1f);
+                }
+                if (!foes.isEmpty()) Fx.sound(c.w(), p, ModSounds.SMITE, 0.7f, 1.5f);
+            }
+            if (age % 100 == 0 && age > 0) Fx.sound(c.w(), p, ModSounds.HOLY_CHOIR, 0.6f, 1.2f);
+            return false;
+        });
+        return true;
+    }
+
+    // ================================================================== 2. JUDGMENT
+
+    private static boolean judgment(Ctx c) {
+        List<LivingEntity> foes = new ArrayList<>(Targets.enemies(c, c.pos(), c.r(128)));
+        if (foes.isEmpty()) {
+            c.p().sendMessage(Text.literal("No monsters to judge.").withColor(LIGHT), true);
+            return false;
+        }
+        foes.sort(Comparator.comparingDouble(e -> e.squaredDistanceTo(c.p())));
+        List<LivingEntity> list = new ArrayList<>(foes.subList(0, Math.min(200, foes.size())));
+        PowerManager.grantBlastImmunity(c.p(), 200);
+        PowerManager.effectLasts(30 + list.size() / 3 + 20);
+
+        // the sky opens: a giant rotating sigil far above you
+        Vec3d above = c.pos().add(0, 45, 0);
+        float size = (float) c.r(60);
+        DisplayEntity[] rings = {
+                Vfx.sprite(c.w(), above, Vfx.Sprite.RING, GOLD, DisplayEntity.BillboardMode.FIXED, 0.5f, 140),
+                Vfx.sprite(c.w(), above.add(0, -3, 0), Vfx.Sprite.RING, WHITE, DisplayEntity.BillboardMode.FIXED, 0.5f, 140),
+                Vfx.sprite(c.w(), above.add(0, -6, 0), Vfx.Sprite.RING, LIGHT, DisplayEntity.BillboardMode.FIXED, 0.5f, 140)};
+        float[] scales = {size * 2f, size * 1.4f, size * 0.8f};
+        Scheduler.repeat(c.p(), 130, age -> {
+            if (age % 2 != 0) return;
+            for (int i = 0; i < rings.length; i++) {
+                float grow = Math.min(1f, age / 20f);
+                float fade = age > 110 ? (130 - age) / 20f : 1f;
+                Vfx.scaleTo(rings[i], new Vector3f(scales[i] * grow * fade), new Quaternionf().rotateY(age * 0.02f * (i % 2 == 0 ? 1 : -1.5f)), 2);
+            }
+        });
+        MythicPowers.flash(c, above, Vfx.Sprite.FLARE, GOLD, 60f, 12, 90, 25);
+        MythicPowers.flash(c, above, Vfx.Sprite.STAR, WHITE, 80f, 12, 90, 25);
+        MythicPowers.pillar(c, c.pos(), GOLD, 6f, 46f, 6, 100, 20);
+        Fx.sound(c.w(), c.pos(), ModSounds.HOLY_CHOIR, 5f, 0.7f);
+        Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_BELL_USE, 4f, 0.4f);
+        Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 4f, 0.5f);
+
+        // every monster is lifted up and frozen, awaiting judgment
+        for (LivingEntity e : list) {
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 22, 1));
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 200, 6));
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 200, 4));
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 200, 0));
+            Fx.line(c.w(), Fx.dust(GOLD, 0.8f), e.getEntityPos().add(0, 1, 0), e.getEntityPos().add(0, 8, 0), 0.6, 1, 0.03);
+        }
+
+        // then the pillars fall, one after another
+        int perTick = 3;
+        Scheduler.repeat(c.p(), 30 + (list.size() + perTick - 1) / perTick + 1, age -> {
+            if (age < 30) return;
+            int start = (age - 30) * perTick;
+            for (int i = start; i < Math.min(list.size(), start + perTick); i++) {
+                LivingEntity e = list.get(i);
+                if (!e.isAlive()) continue;
+                Vec3d at = e.getEntityPos();
+                MythicPowers.smite(c, at, GOLD);
+                MythicPowers.ringWave(c, Targets.ground(c.w(), at).add(0, 0.1, 0), WHITE, 7f, 10, new Quaternionf());
+                boolean undead = e.getType().isIn(EntityTypeTags.UNDEAD);
+                e.setOnFireFor(10);
+                MythicPowers.lootingHit(c, e, c.dmg(undead ? 400 : 250));
+            }
+        });
+
+        // a final wave of light washes over the whole land
+        int finale = 30 + list.size() / perTick + 10;
+        Scheduler.later(c.p(), finale, () -> {
+            Vec3d at = c.pos().add(0, 0.3, 0);
+            MythicPowers.ringWave(c, at, GOLD, (float) c.r(128) * 2f, 30, new Quaternionf());
+            MythicPowers.ringWave(c, at.add(0, 1.5, 0), WHITE, (float) c.r(90) * 2f, 24, new Quaternionf());
+            MythicPowers.flash(c, c.chest(), Vfx.Sprite.FLARE, WHITE, 20f, 2, 2, 14);
+            Fx.sound(c.w(), at, ModSounds.SUPERNOVA_BLAST, 3f, 1.8f);
+            Fx.sound(c.w(), at, ModSounds.HOLY_CHOIR, 3f, 1.3f);
+            for (LivingEntity e : Targets.enemies(c, at, c.r(128))) MythicPowers.lootingHit(c, e, c.dmg(120));
+        });
+        c.p().sendMessage(Text.literal("Judgment falls on " + list.size() + " monsters.").withColor(LIGHT), true);
+        return true;
+    }
+
+    // ================================================================== 3. DIVINE AEGIS
+
+    private static boolean aegis(Ctx c) {
+        int dur = c.dur(500);
+        double radius = c.r(6);
+        PowerManager.effectLasts(dur);
+        Kit.buff(c, dur, GOLD, Kit.fx(StatusEffects.ABSORPTION, dur, 14), Kit.fx(StatusEffects.RESISTANCE, dur, 3),
+                Kit.fx(StatusEffects.REGENERATION, dur, 2));
+        DisplayEntity dome = Vfx.glow(c.w(), c.chest(), Vfx.Sprite.SHELL, GOLD, 0.3f, dur + 6);
+        DisplayEntity inner = Vfx.glow(c.w(), c.chest(), Vfx.Sprite.SHELL, WHITE, 0.3f, dur + 6);
+        DisplayEntity floor = Vfx.sprite(c.w(), c.pos().add(0, 0.1, 0), Vfx.Sprite.RING, GOLD, DisplayEntity.BillboardMode.FIXED, 0.3f, dur + 6);
+        DisplayEntity[] orbs = new DisplayEntity[4];
+        for (int i = 0; i < orbs.length; i++) {
+            orbs[i] = Vfx.glow(c.w(), c.chest(), Vfx.Sprite.STAR, LIGHT, 1.2f, dur + 6);
+            follow(orbs[i]);
+        }
+        for (DisplayEntity d : new DisplayEntity[]{dome, inner, floor}) follow(d);
+        float diameter = (float) radius * 2f;
+        Vfx.next(c.p(), () -> {
+            Vfx.scaleTo(dome, diameter, 10);
+            Vfx.scaleTo(inner, diameter * 0.92f, 12);
+            Vfx.scaleTo(floor, new Vector3f(diameter), new Quaternionf(), 10);
+        });
+        MythicPowers.flash(c, c.chest(), Vfx.Sprite.FLARE, WHITE, diameter, 3, 2, 10);
+        Fx.sphere(c.w(), Fx.dust(GOLD, 1.2f), c.chest(), radius, 160);
+        Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 3f, 0.7f);
+        Fx.sound(c.w(), c.pos(), ModSounds.HOLY_CHOIR, 2f, 1.4f);
+
+        Scheduler.repeat(c.p(), dur, age -> {
+            Vec3d center = c.chest();
+            Vfx.moveTo(dome, center);
+            Vfx.moveTo(inner, center);
+            Vfx.moveTo(floor, c.pos().add(0, 0.1, 0));
+            for (int i = 0; i < orbs.length; i++) {
+                double a = age * 0.12 + i * Math.PI / 2;
+                Vfx.moveTo(orbs[i], center.add(Math.cos(a) * radius * 0.8, Math.sin(age * 0.07 + i) * 1.2, Math.sin(a) * radius * 0.8));
+            }
+            if (age % 2 == 0) Vfx.scaleTo(floor, new Vector3f(diameter), new Quaternionf().rotateY(age * 0.05f), 2);
+            if (age % 4 == 0) Fx.ring(c.w(), Fx.dust(LIGHT, 0.9f), c.pos().add(0, 0.2, 0), radius, 30, age * 0.1);
+            // the golden hearts refill every 5 seconds
+            if (age % 100 == 0 && age > 0) {
+                c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, dur - age, 14));
+                MythicPowers.flash(c, center, Vfx.Sprite.FLARE, GOLD, diameter * 0.8f, 2, 1, 6);
+                Fx.sound(c.w(), center, SoundEvents.ITEM_TOTEM_USE, 0.5f, 1.8f);
+            }
+            // arrows and fireballs that enter turn to light
+            Box box = Box.of(center, radius * 2, radius * 2, radius * 2);
+            for (ProjectileEntity pr : c.w().getEntitiesByClass(ProjectileEntity.class, box, x -> x.getOwner() != c.p())) {
+                if (pr.getEntityPos().distanceTo(center) > radius) continue;
+                MythicPowers.flash(c, pr.getEntityPos(), Vfx.Sprite.FLARE, WHITE, 2.5f, 1, 1, 5);
+                Fx.p(c.w(), ParticleTypes.END_ROD, pr.getEntityPos(), 10, 0.2, 0.15);
+                pr.discard();
+            }
+            // monsters that touch the dome are burned and thrown back
+            if (age % 10 == 0) {
+                for (LivingEntity e : Targets.enemies(c, center, radius + 1)) {
+                    Targets.hit(c, e, c.dmg(22));
+                    Targets.knockFrom(e, center, 2.6, 0.6);
+                    e.setOnFireFor(5);
+                    Fx.line(c.w(), Fx.dust(GOLD, 1.2f), center, e.getEntityPos().add(0, 1, 0), 0.5, 1, 0.05);
+                    Fx.sound(c.w(), e.getEntityPos(), SoundEvents.ITEM_SHIELD_BLOCK, 0.8f, 1.6f);
+                }
+            }
+            if (age == dur - 1) {
+                MythicPowers.flash(c, center, Vfx.Sprite.SHELL, GOLD, diameter * 1.3f, 1, 1, 8);
+                Fx.sound(c.w(), center, SoundEvents.BLOCK_BEACON_DEACTIVATE, 2f, 1.3f);
+            }
+        });
+        return true;
+    }
+
+    // ================================================================== 4. SERAPH'S WRATH
+
+    private static boolean seraphsWrath(Ctx c) {
+        int dur = c.dur(140);
+        double length = c.r(100);
+        PowerManager.effectLasts(dur + 15);
+        PowerManager.startFlight(c.p(), dur + 15);
+        PowerManager.grantBlastImmunity(c.p(), dur + 40);
+        c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, dur + 15, 3));
+        c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, dur + 80, 0));
+
+        Fx.sound(c.w(), c.pos(), ModSounds.POWER_CHARGE, 3f, 0.8f);
+        Fx.sound(c.w(), c.pos(), ModSounds.HOLY_CHOIR, 4f, 1.0f);
+        MythicPowers.pillar(c, c.pos(), GOLD, 7f, 120f, 6, 6, 14);
+        Wings wings = new Wings(c, 3, 0xFFD56B, 3.1f, dur + 20);
+        DisplayEntity charge = Vfx.glow(c.w(), c.chest(), Vfx.Sprite.FLARE, WHITE, 0.2f, dur + 20);
+        follow(charge);
+        Vfx.pulse(c.p(), charge, 6f, 14, 2, 6);
+
+        // the beam: two crossed glowing planes (gold outside, white core) aimed where you look
+        DisplayEntity[] beam = {
+                Vfx.sprite(c.w(), c.eye(), Vfx.Sprite.PILLAR, GOLD, DisplayEntity.BillboardMode.FIXED, 0.01f, dur + 20),
+                Vfx.sprite(c.w(), c.eye(), Vfx.Sprite.PILLAR, GOLD, DisplayEntity.BillboardMode.FIXED, 0.01f, dur + 20),
+                Vfx.sprite(c.w(), c.eye(), Vfx.Sprite.PILLAR, WHITE, DisplayEntity.BillboardMode.FIXED, 0.01f, dur + 20),
+                Vfx.sprite(c.w(), c.eye(), Vfx.Sprite.PILLAR, WHITE, DisplayEntity.BillboardMode.FIXED, 0.01f, dur + 20)};
+        for (DisplayEntity d : beam) follow(d);
+        DisplayEntity impact = Vfx.glow(c.w(), c.eye(), Vfx.Sprite.FLARE, GOLD, 0.2f, dur + 20);
+        DisplayEntity impactCore = Vfx.glow(c.w(), c.eye(), Vfx.Sprite.STAR, WHITE, 0.2f, dur + 20);
+        follow(impact);
+        follow(impactCore);
+
+        Scheduler.run(c.p(), age -> {
+            wings.update(age);
+            Vfx.moveTo(charge, wings.shoulders().add(c.look().multiply(0.8)));
+            // the first 15 ticks you rise and charge up
+            if (age < 15) {
+                Targets.setVel(c.p(), new Vec3d(0, 0.35, 0));
+                Fx.sphereVel(c.w(), Fx.dust(GOLD, 1.0f), c.chest(), 4, 12, -0.25);
+                return false;
+            }
+            if (age >= dur + 15) {
+                for (DisplayEntity d : beam) Vfx.kill(d);
+                Vfx.kill(impact);
+                Vfx.kill(impactCore);
+                Vfx.kill(charge);
+                wings.kill();
+                Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_BEACON_DEACTIVATE, 2f, 0.8f);
+                return true;
+            }
+            int t = age - 15;
+            Targets.setVel(c.p(), Vec3d.ZERO);
+            Vec3d eye = c.eye();
+            Vec3d look = c.look();
+            Vec3d start = eye.add(look.multiply(1.2)).add(0, -0.3, 0);
+            BlockHitResult hit = c.w().raycast(new RaycastContext(start, eye.add(look.multiply(length)),
+                    RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, c.p()));
+            Vec3d end = hit.getType() == HitResult.Type.MISS ? eye.add(look.multiply(length)) : hit.getPos();
+            float len = (float) start.distanceTo(end);
+            Vec3d dir = end.subtract(start).normalize();
+            Quaternionf q = new Quaternionf().rotationTo(0, 1, 0, (float) dir.x, (float) dir.y, (float) dir.z);
+            Vector3f mid = new Vector3f((float) dir.x, (float) dir.y, (float) dir.z).mul(len / 2f);
+            float pulse = 1f + (float) Math.sin(t * 0.8) * 0.12f;
+            float startUp = Math.min(1f, t / 5f);
+            float outer = 4.2f * pulse * startUp, core = 1.5f * pulse * startUp;
+            for (int i = 0; i < beam.length; i++) {
+                Vfx.moveTo(beam[i], start);
+                float wdt = i < 2 ? outer : core;
+                Quaternionf rot = new Quaternionf(q).rotateY(i % 2 == 0 ? 0f : (float) (Math.PI / 2));
+                Vfx.set(beam[i], mid, rot, new Vector3f(wdt, len, wdt), 1);
+            }
+            Vfx.moveTo(impact, end);
+            Vfx.moveTo(impactCore, end);
+            if (t % 2 == 0) {
+                Vfx.scaleTo(impact, 9f * pulse * startUp, 2);
+                Vfx.scaleTo(impactCore, 6f * pulse * startUp, 2);
+            }
+            // sparks along the beam and at the impact
+            Fx.helix(c.w(), ParticleTypes.END_ROD, start, end, 1.4, 0.15, t * 0.5, 1.5);
+            Fx.p(c.w(), Fx.dust(GOLD, 2.0f), end, 12, 1.2, 0.2);
+            Fx.p(c.w(), ParticleTypes.FLAME, end, 6, 0.8, 0.1);
+            if (t % 5 == 0) Fx.sound(c.w(), eye, SoundEvents.ENTITY_GUARDIAN_ATTACK, 1.2f, 0.6f);
+
+            // everything in the beam is burned and smitten
+            if (t % 3 == 0) {
+                Box box = new Box(start, end).expand(3.5);
+                for (LivingEntity e : c.w().getEntitiesByClass(LivingEntity.class, box, x -> Targets.isEnemy(x, c.p()))) {
+                    Vec3d mid2 = e.getEntityPos().add(0, e.getHeight() / 2, 0);
+                    if (Kit.dist(mid2, start, end) > 2.5 + e.getWidth() / 2) continue;
+                    MythicPowers.lootingHit(c, e, c.dmg(45));
+                    e.setOnFireFor(8);
+                    Fx.p(c.w(), ParticleTypes.END_ROD, mid2, 10, 0.4, 0.2);
+                }
+            }
+            // the spot it hits erupts with golden blasts
+            if (t % 6 == 0) {
+                MythicPowers.ringWave(c, end.add(0, 0.2, 0), GOLD, 16f, 8, new Quaternionf());
+                MythicPowers.flash(c, end, Vfx.Sprite.FLARE, WHITE, 8f, 1, 1, 6);
+                MythicPowers.pillar(c, end, LIGHT, 3f, 24f, 1, 2, 6);
+                Fx.sound(c.w(), end, SoundEvents.ENTITY_GENERIC_EXPLODE, 1.6f, 1.2f);
+                for (LivingEntity e : Targets.enemies(c, end, c.r(7))) {
+                    MythicPowers.lootingHit(c, e, c.dmg(35));
+                    Targets.knockFrom(e, end, 1.4, 0.8);
+                }
+            }
+            return false;
+        });
+        return true;
+    }
+
+    // ================================================================== 5. RAPTURE (destroys blocks)
+
+    private static boolean rapture(Ctx c) {
+        Vec3d aim = Targets.lookPoint(c, c.r(120));
+        Vec3d at = Targets.ground(c.w(), aim);
+        double radius = Math.min(30, c.r(14));
+        double depth = radius * 0.6;
+        int warn = 50;
+        int carve = 40;
+        PowerManager.effectLasts(warn + carve + 40);
+        PowerManager.grantBlastImmunity(c.p(), warn + carve + 60);
+        c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 300, 0));
+        c.p().addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, warn + carve + 40, 3));
+
+        // 1) warning: a sigil marks the ground, rings of light stack up into the sky
+        Fx.sound(c.w(), at, SoundEvents.BLOCK_BEACON_ACTIVATE, 5f, 0.4f);
+        Fx.sound(c.w(), c.pos(), ModSounds.HOLY_CHOIR, 5f, 0.5f);
+        Fx.sound(c.w(), at, SoundEvents.BLOCK_END_PORTAL_SPAWN, 3f, 0.7f);
+        sigil(c, at.add(0, 0.2, 0), (float) radius, warn + carve + 20);
+        for (int i = 0; i < 5; i++) {
+            int delay = i * 8;
+            float ringSize = (float) radius * (2.2f - i * 0.3f);
+            Vec3d ringAt = at.add(0, 20 + i * 14, 0);
+            Scheduler.later(c.p(), delay, () -> {
+                DisplayEntity r = Vfx.sprite(c.w(), ringAt, Vfx.Sprite.RING, i2c(delay), DisplayEntity.BillboardMode.FIXED, 0.5f, warn + carve + 20 - delay);
+                Vfx.next(c.p(), () -> Vfx.scaleTo(r, new Vector3f(ringSize), new Quaternionf(), 12));
+                Fx.sound(c.w(), ringAt, SoundEvents.BLOCK_BELL_USE, 3f, 0.5f + delay * 0.02f);
+            });
+        }
+        DisplayEntity guide = MythicPowers.pillar(c, at, WHITE, 0.6f, 200f, warn, 6, 10);
+        MythicPowers.flash(c, at.add(0, 90, 0), Vfx.Sprite.FLARE, GOLD, 70f, warn, carve + 10, 20);
+        Scheduler.repeat(c.p(), warn, age -> {
+            if (age % 5 == 0) Fx.ring(c.w(), Fx.dust(GOLD, 1.4f), at.add(0, 0.3, 0), radius * (1 - age / (double) warn), 60, age * 0.2);
+            if (age % 10 == 0) c.p().sendMessage(Text.literal("The heavens open...").withColor(LIGHT), true);
+            // monsters nearby are frozen in place as the light finds them
+            if (age % 10 == 0) {
+                for (LivingEntity e : Targets.enemies(c, at, radius * 1.4)) {
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 6));
+                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 120, 0));
+                }
+            }
+        });
+
+        // collect every block inside the crater, nearest first, so the light eats outward
+        List<BlockPos> blocks = new ArrayList<>();
+        BlockPos center = BlockPos.ofFloored(at);
+        int ri = (int) Math.ceil(radius);
+        int up = (int) Math.ceil(radius * 1.2);
+        int down = (int) Math.ceil(depth);
+        for (int dx = -ri; dx <= ri; dx++) {
+            for (int dz = -ri; dz <= ri; dz++) {
+                double h = (dx * dx + dz * dz) / (radius * radius);
+                if (h > 1) continue;
+                for (int dy = -down; dy <= up; dy++) {
+                    double v = dy < 0 ? (dy / depth) : (dy / (radius * 1.2));
+                    if (h + v * v > 1) continue;
+                    blocks.add(center.add(dx, dy, dz));
+                }
+            }
+        }
+        blocks.sort(Comparator.comparingDouble(b -> b.getSquaredDistance(center)));
+
+        // 2) the pillar slams down
+        Scheduler.later(c.p(), warn, () -> {
+            Vfx.kill(guide);
+            float wdt = (float) radius * 2.1f;
+            MythicPowers.pillar(c, at.add(0, -depth, 0), GOLD, wdt, 260f, 3, carve, 25);
+            MythicPowers.pillar(c, at.add(0, -depth, 0), WHITE, wdt * 0.55f, 260f, 2, carve, 25);
+            MythicPowers.flash(c, at.add(0, 4, 0), Vfx.Sprite.FLARE, WHITE, (float) radius * 3f, 2, 6, 25);
+            MythicPowers.flash(c, at.add(0, 4, 0), Vfx.Sprite.STAR, GOLD, (float) radius * 4f, 2, 6, 25);
+            MythicPowers.ringWave(c, at.add(0, 0.5, 0), GOLD, (float) radius * 6f, 22, new Quaternionf());
+            MythicPowers.ringWave(c, at.add(0, 2, 0), WHITE, (float) radius * 4f, 16, new Quaternionf());
+            MythicPowers.ringWave(c, at.add(0, 8, 0), LIGHT, (float) radius * 3f, 14, new Quaternionf().rotateX(0.3f));
+            Fx.sound(c.w(), at, ModSounds.SUPERNOVA_BLAST, 6f, 0.6f);
+            Fx.sound(c.w(), at, ModSounds.EARTH_REND, 6f, 0.5f);
+            Fx.sound(c.w(), at, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 6f, 0.5f);
+            Fx.sound(c.w(), c.pos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 4f, 0.5f);
+            for (int i = 0; i < 6; i++) World2.lightning(c, at.add(Fx.rand(-radius, radius), 0, Fx.rand(-radius, radius)), true);
+            for (LivingEntity e : Targets.enemies(c, at, radius * 1.5)) {
+                MythicPowers.lootingHit(c, e, c.dmg(e.getMaxHealth() >= 100 ? 600 : 1200));
+                if (e.isAlive()) Targets.knockFrom(e, at, 3.5, 1.6);
+            }
+            // shake the camera of anyone near
+            for (net.minecraft.server.network.ServerPlayerEntity pl : c.w().getPlayers()) {
+                if (pl.squaredDistanceTo(at) < 120 * 120) {
+                    pl.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 60, 0, false, false, false));
+                }
+            }
+        });
+
+        // 3) the light erases the world, ring by ring
+        int[] next = {0};
+        BlockState air = Blocks.AIR.getDefaultState();
+        Scheduler.later(c.p(), warn, () -> Scheduler.repeat(c.p(), carve + 1, age -> {
+            if (age < 1) return;
+            int stopAt = (int) Math.round(blocks.size() * Math.min(1.0, age / (double) carve));
+            int debris = 0;
+            int ix = 0;
+            while (next[0] < stopAt) {
+                BlockPos bp = blocks.get(next[0]++);
+                BlockState st = c.w().getBlockState(bp);
+                if (st.isAir()) continue;
+                if (World2.protectedBlock(c, bp, st, 1000f) && st.getFluidState().isEmpty()) continue;
+                if (debris < 6 && Fx.random().nextInt(40) == 0 && st.isOpaque()) {
+                    debris++;
+                    flyingChunk(c, Vec3d.ofCenter(bp), st, at);
+                }
+                c.w().setBlockState(bp, air, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS);
+                if ((ix++ & 63) == 0) {
+                    Vec3d v = Vec3d.ofCenter(bp);
+                    Fx.p(c.w(), ParticleTypes.END_ROD, v, 2, 0.5, 0.08);
+                    Fx.p(c.w(), Fx.dust(GOLD, 1.6f), v, 2, 0.5, 0.0);
+                }
+            }
+            double rNow = radius * Math.min(1.0, age / (double) carve);
+            if (age % 3 == 0) {
+                Fx.ring(c.w(), Fx.dust(WHITE, 2.0f), at.add(0, 0.5, 0), rNow, (int) (rNow * 6) + 8, age * 0.1);
+                Fx.sound(c.w(), at, SoundEvents.BLOCK_DEEPSLATE_BREAK, 4f, 0.4f);
+            }
+            for (LivingEntity e : Targets.enemies(c, at, rNow + 2)) MythicPowers.lootingHit(c, e, c.dmg(300));
+        }));
+
+        // 4) afterwards: light motes drift up out of the smoking crater
+        Scheduler.repeat(c.p(), warn + carve + 120, age -> {
+            if (age < warn + carve + 2 || age % 4 != 0) return;
+            for (int i = 0; i < 6; i++) {
+                Vec3d m = at.add(Fx.rand(-radius, radius) * 0.8, Fx.rand(-depth, 1), Fx.rand(-radius, radius) * 0.8);
+                Fx.p(c.w(), ParticleTypes.END_ROD, m, 1, 0.2, 0.03);
+                Fx.p(c.w(), ParticleTypes.CAMPFIRE_COSY_SMOKE, m, 1, 0.3, 0.02);
+            }
+        });
+        Scheduler.later(c.p(), warn + carve + 5, () -> {
+            MythicPowers.ringWave(c, at.add(0, -depth * 0.5, 0), LIGHT, (float) radius * 2.4f, 20, new Quaternionf());
+            Fx.sound(c.w(), at, ModSounds.HOLY_CHOIR, 3f, 1.5f);
+        });
+        return true;
+    }
+
+    private static int i2c(int delay) {
+        return delay % 16 == 0 ? GOLD : delay % 8 == 0 ? WHITE : LIGHT;
+    }
+
+    /** A chunk of the world, ripped out and thrown up into the light, spinning, then dissolving. */
+    private static void flyingChunk(Ctx c, Vec3d from, BlockState state, Vec3d center) {
+        float size = (float) Fx.rand(0.6, 1.0);
+        DisplayEntity chunk = Vfx.block(c.w(), from, state, size, 60);
+        if (chunk == null) return;
+        Vec3d out = from.subtract(center).multiply(1, 0, 1);
+        out = out.lengthSquared() < 0.01 ? new Vec3d(0, 0, 0) : out.normalize();
+        Vec3d[] vel = {out.multiply(Fx.rand(0.1, 0.4)).add(0, Fx.rand(0.8, 1.5), 0)};
+        Vec3d[] pos = {from};
+        float sx = (float) Fx.rand(-0.4, 0.4), sz = (float) Fx.rand(-0.4, 0.4);
+        Scheduler.repeat(c.p(), 56, age -> {
+            if (chunk.isRemoved()) return;
+            vel[0] = vel[0].multiply(0.97).add(0, 0.01, 0);
+            pos[0] = pos[0].add(vel[0]);
+            Vfx.moveTo(chunk, pos[0]);
+            if (age % 2 == 0) {
+                Quaternionf rot = new Quaternionf().rotateXYZ(sx * age, sx * age * 0.6f, sz * age);
+                Vfx.blockTo(chunk, size * (age > 36 ? Math.max(0.01f, (56 - age) / 20f) : 1f), rot, 2);
+            }
+            if (age % 6 == 0) Fx.p(c.w(), ParticleTypes.END_ROD, pos[0], 1, 0.1, 0.02);
+        });
+    }
+
+    // ================================================================== shared visuals
+
+    /** A spinning holy sigil (three rings and a glow) lying on the ground. */
+    private static void sigil(Ctx c, Vec3d at, float radius, int life) {
+        DisplayEntity a = Vfx.sprite(c.w(), at, Vfx.Sprite.RING, GOLD, DisplayEntity.BillboardMode.FIXED, 0.5f, life + 8);
+        DisplayEntity b = Vfx.sprite(c.w(), at.add(0, 0.05, 0), Vfx.Sprite.RING, WHITE, DisplayEntity.BillboardMode.FIXED, 0.5f, life + 8);
+        DisplayEntity d = Vfx.sprite(c.w(), at.add(0, 0.1, 0), Vfx.Sprite.RING, LIGHT, DisplayEntity.BillboardMode.FIXED, 0.5f, life + 8);
+        DisplayEntity fissure = Vfx.sprite(c.w(), at.add(0, 0.12, 0), Vfx.Sprite.STAR, GOLD, DisplayEntity.BillboardMode.FIXED, 0.5f, life + 8);
+        Scheduler.repeat(c.p(), life + 6, age -> {
+            if (age % 2 != 0) return;
+            float grow = Math.min(1f, age / 12f);
+            float fade = age > life ? 0.01f : 1f;
+            float s = radius * 2f * grow * fade;
+            Vfx.scaleTo(a, new Vector3f(s), new Quaternionf().rotateY(age * 0.03f), 2);
+            Vfx.scaleTo(b, new Vector3f(s * 0.72f), new Quaternionf().rotateY(-age * 0.05f), 2);
+            Vfx.scaleTo(d, new Vector3f(s * 0.45f), new Quaternionf().rotateY(age * 0.08f), 2);
+            Vfx.scaleTo(fissure, new Vector3f(s * 0.6f), new Quaternionf().rotateX((float) (-Math.PI / 2)).rotateZ(age * 0.04f), 2);
+        });
+    }
+
+    /** Effects that move with the player every tick need smooth (1 tick) movement. */
+    private static void follow(DisplayEntity d) {
+        if (d != null) ((DisplayEntityInvoker) d).pa$setTeleportDuration(1);
+    }
+
+    /** Angel wings on the player's back: 1, 2 or 3 pairs, flapping faster while flying. */
+    private static final class Wings {
+        private final Ctx c;
+        private final DisplayEntity[] parts;
+        private final int pairs;
+        private final float span;
+
+        Wings(Ctx c, int pairs, int color, float span, int life) {
+            this.c = c;
+            this.pairs = pairs;
+            this.span = span;
+            parts = new DisplayEntity[pairs * 2];
+            for (int i = 0; i < parts.length; i++) {
+                parts[i] = Vfx.sprite(c.w(), c.pos(), Vfx.Sprite.WING, color, DisplayEntity.BillboardMode.FIXED, 0.01f, life);
+                follow(parts[i]);
+            }
+        }
+
+        Vec3d shoulders() {
+            Vec3d p = c.p().getEntityPos();
+            double yaw = Math.toRadians(c.p().getBodyYaw());
+            Vec3d fwd = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
+            return p.add(0, c.p().getHeight() * 0.75, 0).subtract(fwd.multiply(0.3));
+        }
+
+        void update(int age) {
+            Vec3d sh = shoulders();
+            double yaw = Math.toRadians(c.p().getBodyYaw());
+            for (int k = 0; k < pairs; k++) {
+                // pair 0: big main wings, pair 1: smaller upper wings, pair 2: lower wings
+                float offset = k == 0 ? 0f : k == 1 ? 0.55f : -0.6f;
+                float sizeK = k == 0 ? span : span * 0.72f;
+                Vec3d at = sh.add(0, k == 1 ? 0.25 : k == 2 ? -0.35 : 0, 0);
+                Vfx.moveTo(parts[k * 2], at);
+                Vfx.moveTo(parts[k * 2 + 1], at);
+                if (age % 2 != 0) continue;
+                boolean flying = !c.p().isOnGround();
+                float flap = (float) (Math.sin(age * (flying ? 0.32 : 0.12) + k * 0.6) * (flying ? 0.42 : 0.12) + 0.15) + offset;
+                float spread = 28 + k * 10;
+                Quaternionf right = new Quaternionf().rotateY((float) (Math.PI - yaw)).rotateY((float) Math.toRadians(-spread)).rotateZ(flap);
+                Quaternionf left = new Quaternionf().rotateY((float) -yaw).rotateY((float) Math.toRadians(spread)).rotateZ(flap);
+                Vfx.scaleTo(parts[k * 2], new Vector3f(sizeK), right, 2);
+                Vfx.scaleTo(parts[k * 2 + 1], new Vector3f(sizeK), left, 2);
+            }
+        }
+
+        void kill() {
+            for (DisplayEntity d : parts) {
+                if (d != null) Fx.p(c.w(), ParticleTypes.END_ROD, d.getEntityPos(), 20, 0.8, 0.1);
+                Vfx.kill(d);
+            }
+        }
+    }
+}

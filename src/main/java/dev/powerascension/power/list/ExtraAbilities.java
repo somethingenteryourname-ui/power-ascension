@@ -772,35 +772,5 @@ public final class ExtraAbilities {
                     Fx.sound(c.w(), c.pos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 3f, 0.4f);
                     return true;
                 });
-
-        p("ascendant")
-                .third("Divine Shield", "A golden shield gives you huge extra health and protection.", 600, c -> {
-                    int dur = c.dur(300);
-                    Kit.buff(c, dur, 0xFFC83A, Kit.fx(StatusEffects.ABSORPTION, dur, 9), Kit.fx(StatusEffects.RESISTANCE, dur, 2),
-                            Kit.fx(StatusEffects.REGENERATION, dur, 1));
-                    net.minecraft.entity.decoration.DisplayEntity bubble = Vfx.glow(c.w(), c.chest(), Vfx.Sprite.SHELL, 0xFFC83A, 0.3f, dur + 4);
-                    Vfx.next(c.p(), () -> Vfx.scaleTo(bubble, 4.5f, 8));
-                    Scheduler.repeat(c.p(), dur, age -> Vfx.moveTo(bubble, c.p().getEntityPos().add(0, 1, 0)));
-                    return true;
-                })
-                .ultimate("Heaven's Gate", "A gate of light opens in the sky and holy pillars strike every monster for a long time.", 1800, c -> {
-                    Vec3d gate = c.pos().add(0, 30, 0);
-                    int dur = c.dur(160);
-                    PowerManager.effectLasts(dur);
-                    MythicPowers.flash(c, gate, Vfx.Sprite.FLARE, 0xFFE9A0, 40f, 15, dur, 20);
-                    MythicPowers.ringWave(c, gate, 0xFFC83A, 60f, 20, new Quaternionf());
-                    Fx.sound(c.w(), c.pos(), dev.powerascension.sound.ModSounds.HOLY_CHOIR, 5f, 0.7f);
-                    c.p().setHealth(c.p().getMaxHealth());
-                    Scheduler.repeat(c.p(), dur, age -> {
-                        if (age < 15 || age % 6 != 0) return;
-                        List<LivingEntity> foes = Targets.enemies(c, c.p().getEntityPos(), c.r(64));
-                        for (int i = 0; i < Math.min(3, foes.size()); i++) {
-                            LivingEntity e = foes.get(Fx.random().nextInt(foes.size()));
-                            MythicPowers.smite(c, e.getEntityPos(), 0xFFC83A);
-                            MythicPowers.lootingHit(c, e, c.dmg(60));
-                        }
-                    });
-                    return true;
-                });
     }
 }

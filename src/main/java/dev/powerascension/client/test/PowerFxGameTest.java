@@ -71,10 +71,12 @@ public class PowerFxGameTest implements FabricClientGameTest {
     }
 
     /** Fresh ground, a power at max level, some husks, use one ability, then take screenshots at the given delays. */
+    private static float shotPitch = 8;
+
     private static void showcase(ClientGameTestContext ctx, TestSingleplayerContext sp, int x, String power, int slot,
                                  Perspective view, int husks, String name, int... shots) {
         grantLevel(sp, power, 5, 0);
-        place(sp, x, 0, 8);
+        place(sp, x, 0, shotPitch);
         sp.getClientWorld().waitForChunksRender();
         if (husks > 0) husks(sp, husks, 12);
         view(ctx, view);
@@ -113,6 +115,7 @@ public class PowerFxGameTest implements FabricClientGameTest {
             grantLevel(sp, "blacksun", 5, 23);
             grantLevel(sp, "stormlord", 2, 3);
             grantLevel(sp, "nebula", 5, 50);
+            grantLevel(sp, "ascendant", 5, 12);
             ctx.waitTicks(5);
             ctx.takeScreenshot("00_hud");
             ctx.setScreen(() -> new dev.powerascension.client.PowerMenuScreen());
@@ -121,6 +124,13 @@ public class PowerFxGameTest implements FabricClientGameTest {
             ctx.setScreen(() -> null);
 
             int x = 200;
+            showcase(ctx, sp, x += 160, "ascendant", 0, Perspective.THIRD_PERSON_BACK, 4, "a1_ascension", 22, 60);
+            showcase(ctx, sp, x += 160, "ascendant", 1, Perspective.FIRST_PERSON, 6, "a2_judgment", 22, 45);
+            showcase(ctx, sp, x += 160, "ascendant", 2, Perspective.THIRD_PERSON_BACK, 4, "a3_aegis", 15);
+            showcase(ctx, sp, x += 160, "ascendant", 3, Perspective.THIRD_PERSON_BACK, 5, "a4_seraphs_wrath", 30, 60);
+            shotPitch = 3;
+            showcase(ctx, sp, x += 160, "ascendant", 4, Perspective.FIRST_PERSON, 3, "a5_rapture", 30, 56, 100);
+            shotPitch = 8;
             showcase(ctx, sp, x += 160, "blacksun", 0, Perspective.FIRST_PERSON, 4, "02_eclipse_beam", 15);
             showcase(ctx, sp, x += 160, "blacksun", 3, Perspective.FIRST_PERSON, 5, "03_black_sun_collapse", 40, 70);
             showcase(ctx, sp, x += 160, "leviathan", 2, Perspective.FIRST_PERSON, 5, "04_tsunami", 10);

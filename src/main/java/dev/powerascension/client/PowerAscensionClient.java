@@ -25,6 +25,7 @@ public final class PowerAscensionClient implements ClientModInitializer {
     public static KeyBinding secondaryKey;
     public static KeyBinding thirdKey;
     public static KeyBinding ultimateKey;
+    public static KeyBinding fifthKey;
     public static KeyBinding cycleKey;
     public static KeyBinding menuKey;
 
@@ -40,6 +41,8 @@ public final class PowerAscensionClient implements ClientModInitializer {
                 "key.powerascension.third", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY));
         ultimateKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.powerascension.ultimate", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY));
+        fifthKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.powerascension.fifth", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY));
         cycleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.powerascension.cycle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY));
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -72,6 +75,7 @@ public final class PowerAscensionClient implements ClientModInitializer {
         while (secondaryKey.wasPressed()) ClientPlayNetworking.send(new UseAbilityC2S(1));
         while (thirdKey.wasPressed()) ClientPlayNetworking.send(new UseAbilityC2S(2));
         while (ultimateKey.wasPressed()) ClientPlayNetworking.send(new UseAbilityC2S(3));
+        while (fifthKey.wasPressed()) ClientPlayNetworking.send(new UseAbilityC2S(4));
         while (cycleKey.wasPressed()) {
             String next = ClientPowers.next(client.player.isSneaking() ? -1 : 1);
             if (next != null && !next.equals(ClientPowers.selected)) {
@@ -91,7 +95,8 @@ public final class PowerAscensionClient implements ClientModInitializer {
             case 0 -> primaryKey;
             case 1 -> secondaryKey;
             case 2 -> thirdKey;
-            default -> ultimateKey;
+            case 3 -> ultimateKey;
+            default -> fifthKey;
         };
     }
 

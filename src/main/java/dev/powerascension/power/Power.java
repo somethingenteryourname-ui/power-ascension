@@ -1,14 +1,14 @@
 package dev.powerascension.power;
 
 /**
- * A superpower with up to four abilities. Abilities unlock as the power levels up:
- * slot 0 and 1 at level 1, slot 2 at level 2, slot 3 (the ultimate) at level 4.
+ * A superpower with up to five abilities. Abilities unlock as the power levels up:
+ * slot 0 and 1 at level 1, slot 2 at level 2, slot 3 (the ultimate) at level 4, slot 4 (a rare final ability) at level 5.
  */
 public final class Power {
 
-    public static final int SLOTS = 4;
-    public static final int[] UNLOCK_LEVEL = {1, 1, 2, 4};
-    public static final String[] SLOT_LABEL = {"Primary", "Secondary", "Third", "Ultimate"};
+    public static final int SLOTS = 5;
+    public static final int[] UNLOCK_LEVEL = {1, 1, 2, 4, 5};
+    public static final String[] SLOT_LABEL = {"Primary", "Secondary", "Third", "Ultimate", "Final"};
 
     public final String id;
     public final String name;
@@ -16,10 +16,10 @@ public final class Power {
     public final Tier tier;
     public final String blurb;
 
-    public final String[] names = {"", "", "", ""};
-    public final String[] descs = {"", "", "", ""};
-    public final int[] cooldowns = {20, 20, 20, 20};
-    public final Ability[] abilities = {c -> false, c -> false, c -> false, c -> false};
+    public final String[] names = {"", "", "", "", ""};
+    public final String[] descs = {"", "", "", "", ""};
+    public final int[] cooldowns = {20, 20, 20, 20, 20};
+    public final Ability[] abilities = {c -> false, c -> false, c -> false, c -> false, c -> false};
 
     public Power(String id, String name, int color, Tier tier, String blurb) {
         this.id = id;
@@ -53,6 +53,11 @@ public final class Power {
     /** Unlocks at power level 4. */
     public Power ultimate(String name, String desc, int cooldownTicks, Ability ability) {
         return ability(3, name, desc, cooldownTicks, ability);
+    }
+
+    /** A rare fifth ability, unlocks at max power level (5). */
+    public Power fifth(String name, String desc, int cooldownTicks, Ability ability) {
+        return ability(4, name, desc, cooldownTicks, ability);
     }
 
     public boolean has(int slot) {

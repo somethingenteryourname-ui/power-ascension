@@ -18,6 +18,7 @@ You pick one weak **starter power** the first time you join. As you play you cra
 | **G** | Secondary ability of your selected power |
 | **Z** | Third ability (unlocks at power level 2) |
 | **H** | Ultimate ability (unlocks at power level 4) |
+| **X** | Final ability (unlocks at power level 5, only on powers that have one) |
 | **V** | Switch to your next power (sneak + V = previous) |
 | **K** | Open the powers menu (all 38 powers, click one you own to select it) |
 
@@ -423,11 +424,12 @@ Netherite Block | Cosmic Singularity | Netherite Block
 Fire Charge | Nether Star | Fire Charge
 ```
 
-**Ascendant** - Become a god for a while.  
-- **R: Ascension** (45s) - Descend in a pillar of light: golden wings, a halo, flight and godlike strength. Smites monsters near you.  
-- **G: Judgment** (15s) - Pillars of holy light smite every monster in a huge area. Kills drop Looting V loot, piled at your feet.  
-- **Z (Lv 2): Divine Shield** (30s) - A golden shield gives you huge extra health and protection.  
-- **H (Lv 4): Heaven's Gate** (90s) - A gate of light opens in the sky and holy pillars strike every monster for a long time.  
+**Ascendant** - Become a god. The only power with a **5th ability**!  
+- **R: Ascension** (75s+) - A colossal pillar of light lifts you up and you burst into an angel: four golden wings, a double halo, flight and godlike strength for over a minute. The burst blasts monsters far away, and holy lances strike every monster near you each second.  
+- **G: Judgment** (20s) - A giant holy sigil opens in the sky. Every monster in a gigantic area (128+ blocks, up to 200) is lifted up and frozen, struck one by one by pillars of light, then a final wave of light washes over the land. Kills drop Looting V loot at your feet.  
+- **Z (Lv 2): Divine Aegis** (35s) - A huge golden dome surrounds you: 30 golden hearts that refill, monsters that touch it are burned and thrown back, and arrows and fireballs that enter it turn to light.  
+- **H (Lv 4): Seraph's Wrath** (60s) - You rise into the air on six blazing wings and fire a colossal beam of holy light wherever you look. Everything in its path is burned and smitten, and the spot it hits erupts with golden blasts.  
+- **X (Lv 5): Rapture** (90s) - The sky splits open above where you aim. After a warning, a gigantic pillar of light slams down and erases everything in a huge area: blocks, trees, hills and monsters, leaving a giant smoking crater. **Destroys blocks** (chests and other storage blocks are left alone).  
 ```
 Totem Of Undying | Nether Star | Totem Of Undying
 Beacon | Cosmic Singularity | Beacon
