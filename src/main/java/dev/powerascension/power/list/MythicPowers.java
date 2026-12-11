@@ -327,8 +327,7 @@ public final class MythicPowers {
                 Vfx.next(c.p(), () -> Vfx.scaleTo(trail, 0.05f, 12));
             }
             Fx.line(c.w(), ParticleTypes.FLAME, prev, pos, 0.4, 4, 0.5 * size / 3);
-            Fx.line(c.w(), ParticleTypes.LARGE_SMOKE, prev, pos, 0.7, 2, 0.6 * size / 3);
-            Fx.line(c.w(), ParticleTypes.CAMPFIRE_COSY_SMOKE, prev, pos, 2.0, 1, 0.4);
+            Fx.line(c.w(), ParticleTypes.LARGE_SMOKE, prev, pos, 1.2, 1, 0.5 * size / 3);
             Fx.p(c.w(), ParticleTypes.LAVA, pos, 3, size * 0.3, 0);
             if (t < fall) return false;
 
@@ -421,7 +420,7 @@ public final class MythicPowers {
                         Fx.p(c.w(), ParticleTypes.LARGE_SMOKE, at, 6, 0.6, 0.05);
                         if (age % 2 == 0) {
                             pillar(c, at, age % 4 == 0 ? 0xFF3A00 : 0xFFA030, 3.5f, 16f, 3, 6, 10);
-                            c.w().createExplosion(c.p(), at.x, at.y, at.z, 4.5f, true, World.ExplosionSourceType.TNT);
+                            c.w().createExplosion(c.p(), at.x, at.y, at.z, 4.5f, false, World.ExplosionSourceType.TNT);
                         }
                         if (age % 6 == 0) Fx.sound(c.w(), at, ModSounds.EARTH_REND, 3f, 0.9f + Fx.random().nextFloat() * 0.3f);
                         for (LivingEntity e : Targets.enemies(c, at, 5)) {

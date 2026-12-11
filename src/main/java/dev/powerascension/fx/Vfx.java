@@ -62,8 +62,9 @@ public final class Vfx {
         inv.pa$setShadowRadius(0f);
         inv.pa$setTeleportDuration(2);
         d.addCommandTag(TAG);
-        w.spawnEntity(d);
+        // register BEFORE spawning: the load event deletes any tagged effect it doesn't know about
         EXPIRES.put(d, tick + Math.max(1, life));
+        if (!w.spawnEntity(d)) EXPIRES.remove(d);
     }
 
     /** A glowing textured sprite, tinted {@code rgb}. Starts at {@code scale}. */
