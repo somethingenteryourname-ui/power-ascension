@@ -38,11 +38,14 @@ public class PowerFxGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> mc.options.setPerspective(perspective));
     }
 
-    private static void place(TestSingleplayerContext sp, float yaw, float pitch) {
+    /** Moves the player to fresh, untouched ground at x = {@code x}. */
+    private static void place(TestSingleplayerContext sp, int x, float yaw, float pitch) {
         sp.getServer().runOnServer(server -> {
             ServerPlayerEntity p = player(server);
             ServerWorld w = (ServerWorld) p.getEntityWorld();
-            p.teleport(w, 0.5, p.getY(), 0.5, java.util.Set.of(), yaw, pitch, false);
+            w.getChunk(x >> 4, 0);
+            int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, x, 0);
+            p.teleport(w, x + 0.5, y, 0.5, java.util.Set.of(), yaw, pitch, false);
         });
     }
 
@@ -62,7 +65,7 @@ public class PowerFxGameTest implements FabricClientGameTest {
             grant(sp, "ember");
             ctx.waitTicks(5);
             ctx.setScreen(() -> null);
-            place(sp, 0, 10);
+            place(sp, 0, 0, 10);
             ctx.waitTicks(10);
             ctx.setScreen(() -> null);
             ctx.waitTicks(2);
@@ -88,6 +91,8 @@ public class PowerFxGameTest implements FabricClientGameTest {
 
             // 1. Ascension
             grant(sp, "ascendant");
+            place(sp, 0, 0, 10);
+            ctx.waitTicks(3);
             use(sp, 0);
             view(ctx, Perspective.THIRD_PERSON_BACK);
             ctx.waitTicks(12);
@@ -119,6 +124,8 @@ public class PowerFxGameTest implements FabricClientGameTest {
 
             // 3. Star Aegis
             grant(sp, "supernova");
+            place(sp, 160, 0, 10);
+            sp.getClientWorld().waitForChunksRender();
             use(sp, 1);
             view(ctx, Perspective.THIRD_PERSON_BACK);
             ctx.waitTicks(20);
@@ -128,7 +135,8 @@ public class PowerFxGameTest implements FabricClientGameTest {
 
             // 4. Earth Rend
             grant(sp, "cataclysm");
-            place(sp, 0, 20);
+            place(sp, 320, 0, 20);
+            sp.getClientWorld().waitForChunksRender();
             ctx.waitTicks(2);
             use(sp, 1);
             ctx.waitTicks(10);
@@ -137,7 +145,8 @@ public class PowerFxGameTest implements FabricClientGameTest {
             ctx.takeScreenshot("09_earth_rend_end");
 
             // 5. Meteor Storm
-            place(sp, 180, 25);
+            place(sp, 480, 0, 8);
+            sp.getClientWorld().waitForChunksRender();
             ctx.waitTicks(2);
             use(sp, 0);
             ctx.waitTicks(45);
@@ -149,7 +158,8 @@ public class PowerFxGameTest implements FabricClientGameTest {
 
             // 6. Supernova
             grant(sp, "supernova");
-            place(sp, 90, 10);
+            place(sp, 640, 0, 5);
+            sp.getClientWorld().waitForChunksRender();
             view(ctx, Perspective.THIRD_PERSON_BACK);
             use(sp, 0);
             ctx.waitTicks(30);

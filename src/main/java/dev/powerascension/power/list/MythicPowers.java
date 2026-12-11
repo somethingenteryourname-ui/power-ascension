@@ -171,7 +171,7 @@ public final class MythicPowers {
                                     Vfx.scaleTo(rings[i], new Vector3f((float) (7 - 4 * f)), q, 2);
                                 }
                             }
-                            Fx.sphereVel(c.w(), Fx.dust(rainbow(age * 0.03), 2.4f), at, 9 - 7 * f, 40, -0.55);
+                            Fx.sphereVel(c.w(), Fx.dust(rainbow(age * 0.03), 1.1f), at, 9 - 7 * f, 18, -0.55);
                             Fx.sphereVel(c.w(), ParticleTypes.END_ROD, at, 7 - 5 * f, 16, -0.4);
                             Fx.p(c.w(), ParticleTypes.ELECTRIC_SPARK, at, 10, 0.8, 0.3);
                             if (age % 10 == 0) Fx.sound(c.w(), at, SoundEvents.BLOCK_BEACON_POWER_SELECT, 3f, 0.6f + (float) f);
@@ -191,9 +191,9 @@ public final class MythicPowers {
                             ringWave(c, at, 0xFFFFFF, 150f, 30, new Quaternionf());
                             ringWave(c, at, nova, 110f, 26, tilt(35, 10));
                             ringWave(c, at, 0x40E0FF, 110f, 26, tilt(-35, -10));
-                            Fx.p(c.w(), ParticleTypes.EXPLOSION_EMITTER, at, 14, 5, 0);
-                            Fx.sphereVel(c.w(), ParticleTypes.END_ROD, at, 1, 500, 2.2);
-                            Fx.sphereVel(c.w(), ParticleTypes.FLAME, at, 1, 300, 1.6);
+                            Fx.p(c.w(), ParticleTypes.EXPLOSION_EMITTER, at, 6, 6, 0);
+                            Fx.sphereVel(c.w(), ParticleTypes.END_ROD, at, 1, 160, 2.2);
+                            Fx.sphereVel(c.w(), ParticleTypes.FLAME, at, 1, 120, 1.6);
                             Fx.sound(c.w(), at, ModSounds.SUPERNOVA_BLAST, 10f, 0.9f);
                             Fx.sound(c.w(), at, SoundEvents.ENTITY_GENERIC_EXPLODE, 8f, 0.4f);
                             Fx.sound(c.w(), at, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 8f, 0.5f);
@@ -352,7 +352,7 @@ public final class MythicPowers {
                 e.setOnFireFor(10);
                 Targets.knockFrom(e, impact, extinction ? 3.0 : 1.2, 0.9);
             }
-            c.w().createExplosion(c.p(), impact.x, impact.y, impact.z, boom, true, World.ExplosionSourceType.TNT);
+            c.w().createExplosion(c.p(), impact.x, impact.y, impact.z, boom, extinction, World.ExplosionSourceType.TNT);
             return true;
         });
     }
@@ -615,9 +615,9 @@ public final class MythicPowers {
         pillar(c, at, gold, 4.5f, 70f, 2, 6, 10);
         pillar(c, at, 0xFFFFFF, 1.4f, 70f, 2, 6, 10);
         DisplayEntity bolt = Vfx.sprite(w, at, Vfx.Sprite.BOLT, 0xCFE8FF, DisplayEntity.BillboardMode.VERTICAL, 0.01f, 12);
-        boolean flip = Fx.random().nextBoolean();
+        float boltWidth = (float) Fx.rand(5.5, 8.0);
         Vfx.next(c.p(), () -> Vfx.set(bolt, new Vector3f(0, 22, 0), new Quaternionf(),
-                new Vector3f(flip ? -7f : 7f, 44f, 7f), 1));
+                new Vector3f(boltWidth, 44f, boltWidth), 1));
         Scheduler.later(c.p(), 7, () -> Vfx.set(bolt, new Vector3f(0, 22, 0), new Quaternionf(), new Vector3f(0.01f, 44f, 0.01f), 4));
         ringWave(c, at.add(0, 0.2, 0), gold, 12f, 8, new Quaternionf());
         flash(c, at.add(0, 1, 0), Vfx.Sprite.FLARE, 0xFFFFFF, 6f, 1, 2, 8);
