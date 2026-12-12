@@ -141,7 +141,8 @@ public class PowerFxGameTest implements FabricClientGameTest {
                     + "|execute as @a at @s run fill ~-2 ~-3 ~30 ~2 ~-1 ~31 minecraft:iron_ore"
                     + "|execute as @a at @s run fill ~-2 ~-3 ~32 ~2 ~-1 ~32 minecraft:nether_gold_ore"
                     + "|execute as @a at @s run fill ~-2 ~-3 ~25 ~2 ~-1 ~26 minecraft:amethyst_block"
-                    + "|execute as @a at @s run fill ~5 ~0 ~28 ~7 ~3 ~30 minecraft:oak_log";
+                    + "|execute as @a at @s run fill ~5 ~0 ~28 ~7 ~3 ~30 minecraft:oak_log"
+                    + "|execute as @a at @s run fill ~-2 ~0 ~34 ~2 ~3 ~34 minecraft:birch_log";
             showcase(ctx, sp, x += 160, "ascendant", 4, Perspective.FIRST_PERSON, 3, "a5_rapture", 30, 56, 100);
             beforeUse = null;
             sp.getServer().runOnServer(server -> {
