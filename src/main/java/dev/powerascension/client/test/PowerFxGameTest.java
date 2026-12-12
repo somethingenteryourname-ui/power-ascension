@@ -87,7 +87,7 @@ public class PowerFxGameTest implements FabricClientGameTest {
         if (husks > 0) husks(sp, husks, 12);
         view(ctx, view);
         ctx.waitTicks(4);
-        if (beforeUse != null) sp.getServer().runCommand(beforeUse);
+        if (beforeUse != null) for (String cmd : beforeUse.split("\\|")) sp.getServer().runCommand(cmd.trim());
         use(sp, slot);
         int waited = 0;
         for (int i = 0; i < shots.length; i++) {
@@ -137,20 +137,26 @@ public class PowerFxGameTest implements FabricClientGameTest {
             showcase(ctx, sp, x += 160, "ascendant", 3, Perspective.FIRST_PERSON, 5, "a4_seraphs_wrath", 30, 60);
             shotPitch = 3;
             sp.getServer().runCommand("clear @a");
-            beforeUse = "execute as @a at @s run fill ~-2 ~-3 ~27 ~2 ~-1 ~29 minecraft:diamond_ore";
+            beforeUse = "execute as @a at @s run fill ~-2 ~-3 ~27 ~2 ~-1 ~29 minecraft:diamond_ore"
+                    + "|execute as @a at @s run fill ~-2 ~-3 ~30 ~2 ~-1 ~31 minecraft:iron_ore"
+                    + "|execute as @a at @s run fill ~-2 ~-3 ~32 ~2 ~-1 ~32 minecraft:nether_gold_ore"
+                    + "|execute as @a at @s run fill ~-2 ~-3 ~25 ~2 ~-1 ~26 minecraft:amethyst_block"
+                    + "|execute as @a at @s run fill ~-2 ~0 ~34 ~2 ~3 ~34 minecraft:oak_log";
             showcase(ctx, sp, x += 160, "ascendant", 4, Perspective.FIRST_PERSON, 3, "a5_rapture", 30, 56, 100);
             beforeUse = null;
             sp.getServer().runOnServer(server -> {
                 ServerPlayerEntity p = player(server);
-                int diamonds = 0;
+                java.util.Map<String, Integer> got = new java.util.TreeMap<>();
                 for (int i = 0; i < p.getInventory().size(); i++) {
                     net.minecraft.item.ItemStack st = p.getInventory().getStack(i);
-                    if (st.isOf(net.minecraft.item.Items.DIAMOND)) diamonds += st.getCount();
+                    if (!st.isEmpty()) got.merge(net.minecraft.registry.Registries.ITEM.getId(st.getItem()).getPath(), st.getCount(), Integer::sum);
                 }
+                System.out.println("RAPTURE_TEST inventory=" + got);
+                int diamonds = got.getOrDefault("diamond", 0);
                 int onGround = 0;
                 for (net.minecraft.entity.ItemEntity it : ((ServerWorld) p.getEntityWorld()).getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
-                        p.getBoundingBox().expand(6), e -> e.getStack().isOf(net.minecraft.item.Items.DIAMOND))) onGround += it.getStack().getCount();
-                System.out.println("RAPTURE_TEST diamonds_in_inventory=" + diamonds + " diamonds_at_feet=" + onGround);
+                        p.getBoundingBox().expand(6), e -> true)) onGround += it.getStack().getCount();
+                System.out.println("RAPTURE_TEST diamonds_in_inventory=" + diamonds + " items_left_at_feet=" + onGround);
             });
             shotPitch = 8;
             showcase(ctx, sp, x += 160, "blacksun", 0, Perspective.FIRST_PERSON, 4, "02_eclipse_beam", 15);

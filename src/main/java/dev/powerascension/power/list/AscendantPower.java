@@ -22,7 +22,10 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.entity.decoration.DisplayEntity;
@@ -82,7 +85,8 @@ final class AscendantPower {
                 .fifth("Rapture",
                         "The sky splits open above where you aim. After a warning, a gigantic pillar of light slams down and erases "
                                 + "everything in a huge area: blocks, trees, hills and monsters, leaving a giant smoking crater. "
-                                + "Ores it erases are mined with Fortune VIII and teleported to you.",
+                                + "Ores, trees, apples and amethyst it erases are harvested with Fortune VIII (ores come out smelted) "
+                                + "and teleported to you.",
                         1800, AscendantPower::rapture);
     }
 
@@ -556,6 +560,7 @@ final class AscendantPower {
         // 3) the light erases the world, ring by ring
         int[] next = {0};
         int[] oresFound = {0};
+        int[] nuggets = {0};
         BlockState air = Blocks.AIR.getDefaultState();
         ItemStack fortunePick = fortunePickaxe(c);
         Scheduler.later(c.p(), warn, () -> Scheduler.repeat(c.p(), carve + 1, age -> {
@@ -570,11 +575,9 @@ final class AscendantPower {
                 BlockState st = c.w().getBlockState(bp);
                 if (st.isAir()) continue;
                 if (World2.protectedBlock(c, bp, st, 1000f) && st.getFluidState().isEmpty()) continue;
-                // ores are "mined" with a Fortune VIII pickaxe and their drops + XP go to you
-                if (isOre(st)) {
-                    oresFound[0]++;
-                    for (ItemStack drop : Block.getDroppedStacks(st, c.w(), bp, null, c.p(), fortunePick)) addMerged(loot, drop);
-                    st.onStacksDropped(c.w(), c.p().getBlockPos(), fortunePick, true);
+                // ores, trees and amethyst are harvested with Fortune VIII and teleported to you
+                if (harvest(c, st, bp, fortunePick, loot, nuggets)) {
+                    if (isOre(st)) oresFound[0]++;
                     if (streaks++ < 8) {
                         Fx.line(c.w(), Fx.dust(GOLD, 1.1f), Vec3d.ofCenter(bp), c.p().getEntityPos().add(0, 1, 0), 1.2, 1, 0.05);
                         MythicPowers.flash(c, Vec3d.ofCenter(bp), Vfx.Sprite.FLARE, GOLD, 2.5f, 1, 1, 6);
@@ -602,8 +605,21 @@ final class AscendantPower {
                 Fx.p(c.w(), ParticleTypes.HAPPY_VILLAGER, feet.add(0, 0.3, 0), 6, 0.6, 0.0);
                 Fx.sound(c.w(), feet, SoundEvents.ENTITY_ITEM_PICKUP, 0.6f, 1.2f);
             }
+            // gold nuggets (from nether gold ore) are melted into full ingots at the end
+            if (age == carve && nuggets[0] > 0) {
+                ItemStack ingots = new ItemStack(Items.GOLD_INGOT, (nuggets[0] + 8) / 9);
+                nuggets[0] = 0;
+                while (!ingots.isEmpty()) {
+                    ItemStack part = ingots.split(ingots.getMaxCount());
+                    Vec3d feet = c.p().getEntityPos();
+                    ItemEntity item = new ItemEntity(c.w(), feet.x, feet.y + 0.3, feet.z, part);
+                    item.setVelocity(Vec3d.ZERO);
+                    item.setPickupDelay(5);
+                    c.w().spawnEntity(item);
+                }
+            }
             if (age == carve && oresFound[0] > 0) {
-                c.p().sendMessage(Text.literal("Rapture gathered " + oresFound[0] + " ores (Fortune VIII)").withColor(GOLD), true);
+                c.p().sendMessage(Text.literal("Rapture gathered " + oresFound[0] + " ores (Fortune VIII, smelted)").withColor(GOLD), true);
                 Fx.sound(c.w(), c.p().getEntityPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, 1f, 1.4f);
             }
             double rNow = radius * Math.min(1.0, age / (double) carve);
@@ -628,6 +644,71 @@ final class AscendantPower {
             Fx.sound(c.w(), at, ModSounds.HOLY_CHOIR, 3f, 1.5f);
         });
         return true;
+    }
+
+    /**
+     * Rapture's harvest. Returns true when the block gave something to the player.
+     * Ores: Fortune VIII, smelted (raw iron -> iron ingot, ancient debris -> netherite scrap, gold nuggets -> ingots), plus XP.
+     * Logs: x Fortune VIII multiplier. Leaves: only apples, with Fortune VIII odds, x multiplier.
+     * Amethyst clusters: Fortune VIII shards. Amethyst blocks: 4 shards x multiplier.
+     */
+    private static boolean harvest(Ctx c, BlockState st, BlockPos bp, ItemStack pick, List<ItemStack> loot, int[] nuggets) {
+        if (isOre(st)) {
+            for (ItemStack drop : Block.getDroppedStacks(st, c.w(), bp, null, c.p(), pick)) {
+                if (drop.isOf(Items.GOLD_NUGGET)) {
+                    nuggets[0] += drop.getCount();
+                    continue;
+                }
+                addMerged(loot, smelt(c, drop));
+            }
+            st.onStacksDropped(c.w(), c.p().getBlockPos(), pick, true);
+            return true;
+        }
+        if (st.isOf(Blocks.AMETHYST_CLUSTER)) {
+            for (ItemStack drop : Block.getDroppedStacks(st, c.w(), bp, null, c.p(), pick)) addMerged(loot, drop);
+            return true;
+        }
+        if (st.isOf(Blocks.AMETHYST_BLOCK)) {
+            addMerged(loot, new ItemStack(Items.AMETHYST_SHARD, 4 * fortuneRoll()));
+            return true;
+        }
+        if (st.isIn(BlockTags.LOGS)) {
+            for (ItemStack drop : Block.getDroppedStacks(st, c.w(), bp, null, c.p(), ItemStack.EMPTY)) {
+                drop.setCount(drop.getCount() * fortuneRoll());
+                addMerged(loot, drop);
+            }
+            return true;
+        }
+        if (st.isIn(BlockTags.LEAVES)) {
+            boolean any = false;
+            for (ItemStack drop : Block.getDroppedStacks(st, c.w(), bp, null, c.p(), pick)) {
+                if (!drop.isOf(Items.APPLE)) continue;
+                drop.setCount(drop.getCount() * fortuneRoll());
+                addMerged(loot, drop);
+                any = true;
+            }
+            return any;
+        }
+        return false;
+    }
+
+    /** Same odds as Fortune VIII on an ore: 1x to 9x, about 4.6x on average. */
+    private static int fortuneRoll() {
+        return 1 + Math.max(0, Fx.random().nextInt(10) - 1);
+    }
+
+    /** Runs a drop through the furnace recipe if it has one (raw iron, raw gold, raw copper, ancient debris...). */
+    private static ItemStack smelt(Ctx c, ItemStack drop) {
+        try {
+            SingleStackRecipeInput input = new SingleStackRecipeInput(drop.copyWithCount(1));
+            var match = c.w().getServer().getRecipeManager().getFirstMatch(RecipeType.SMELTING, input, c.w());
+            if (match.isPresent()) {
+                ItemStack out = match.get().value().craft(input, c.w().getRegistryManager());
+                if (!out.isEmpty()) return out.copyWithCount(Math.min(out.getMaxCount() * 64, out.getCount() * drop.getCount()));
+            }
+        } catch (Throwable ignored) {
+        }
+        return drop;
     }
 
     /** Every ore: vanilla, deepslate, nether, ancient debris and modded ores in the c:ores tag. */
@@ -659,7 +740,7 @@ final class AscendantPower {
                 if (drop.isEmpty()) return;
             }
         }
-        into.add(drop.copy());
+        while (!drop.isEmpty()) into.add(drop.split(drop.getMaxCount()));
     }
 
     private static int i2c(int delay) {
