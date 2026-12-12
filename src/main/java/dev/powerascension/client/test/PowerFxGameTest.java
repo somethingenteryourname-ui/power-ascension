@@ -169,10 +169,9 @@ public class PowerFxGameTest implements FabricClientGameTest {
             ctx.waitTicks(5);
             sp.getServer().runOnServer(server -> {
                 ServerPlayerEntity p = player(server);
-                PowerData d = PowerData.get(p).withLevel("frost", 5).withLevel("tempest", 5).withSelected("frost")
-                        .withMasteryXp("frost", dev.powerascension.power.Mastery.totalFor(30)).withSkills("frost", new int[]{25, 0, 0});
+                PowerData d = PowerData.get(p).withLevel("frost", 1).withLevel("tempest", 5).withSelected("frost");
                 PowerData.set(p, d);
-                PowerManager.use(p, 1, 40);
+                PowerManager.use(p, 1, 0);
             });
             ctx.waitTicks(12);
             sp.getServer().runOnServer(server -> {
