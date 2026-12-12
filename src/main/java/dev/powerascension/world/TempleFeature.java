@@ -19,7 +19,6 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
@@ -46,19 +45,37 @@ public class TempleFeature extends Feature<DefaultFeatureConfig> {
         return Blocks.POLISHED_ANDESITE.getDefaultState();
     }
 
+    /**
+     * The first free spot above solid ground at (x, z), scanning down from a little above {@code nearY}.
+     * Works both while the world is generating and for /place in a finished world.
+     */
+    private static int groundY(StructureWorldAccess w, int x, int z, int nearY) {
+        BlockPos.Mutable m = new BlockPos.Mutable(x, nearY + 24, z);
+        for (int y = nearY + 24; y > nearY - 40; y--) {
+            m.setY(y);
+            BlockState st = w.getBlockState(m);
+            if (!st.isAir() && st.isSolidBlock(w, m) && !st.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)
+                    && !st.isIn(net.minecraft.registry.tag.BlockTags.LOGS)) {
+                return y + 1;
+            }
+            if (!st.getFluidState().isEmpty()) return y + 1;
+        }
+        return Integer.MIN_VALUE;
+    }
+
     @Override
     public boolean generate(FeatureContext<DefaultFeatureConfig> ctx) {
         if (!Config.get().temples) return false;
         StructureWorldAccess w = ctx.getWorld();
         Random r = ctx.getRandom();
         BlockPos origin = ctx.getOrigin();
-        int y = w.getTopY(Heightmap.Type.WORLD_SURFACE_WG, origin.getX(), origin.getZ());
-        BlockPos c = new BlockPos(origin.getX(), y, origin.getZ());
+        BlockPos c = origin;
         // only on fairly flat dry land
         int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
         for (int dx = -6; dx <= 6; dx += 3) {
             for (int dz = -6; dz <= 6; dz += 3) {
-                int h = w.getTopY(Heightmap.Type.WORLD_SURFACE_WG, c.getX() + dx, c.getZ() + dz);
+                int h = groundY(w, c.getX() + dx, c.getZ() + dz, origin.getY());
+                if (h == Integer.MIN_VALUE) return false;
                 min = Math.min(min, h);
                 max = Math.max(max, h);
                 if (!w.getFluidState(new BlockPos(c.getX() + dx, h - 1, c.getZ() + dz)).isEmpty()) return false;

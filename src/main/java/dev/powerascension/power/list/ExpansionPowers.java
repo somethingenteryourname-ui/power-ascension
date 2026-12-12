@@ -90,7 +90,7 @@ public final class ExpansionPowers {
                     Fx.sound(c.w(), c.pos(), SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, 1.5f, 1f);
                     return true;
                 })
-                .secondary("Vanish", "Turn invisible and fast. Every monster near you forgets where you are.", 400, c -> {
+                .secondary("Fade Away", "Turn invisible and fast. Every monster near you forgets where you are.", 400, c -> {
                     int dur = c.dur(160);
                     Kit.buff(c, dur, col, Kit.fx(StatusEffects.INVISIBILITY, dur, 0), Kit.fx(StatusEffects.SPEED, dur, 1));
                     for (MobEntity m : c.w().getEntitiesByClass(MobEntity.class, c.p().getBoundingBox().expand(c.r(16)), m -> m.getTarget() == c.p())) {

@@ -172,15 +172,16 @@ public class PowerFxGameTest implements FabricClientGameTest {
                 PowerData d = PowerData.get(p).withLevel("frost", 5).withLevel("tempest", 5).withSelected("frost")
                         .withMasteryXp("frost", dev.powerascension.power.Mastery.totalFor(30)).withSkills("frost", new int[]{25, 0, 0});
                 PowerData.set(p, d);
-                PowerManager.use(p, 1, 40);
+                PowerManager.use(p, 0, 40);
             });
-            ctx.waitTicks(10);
+            ctx.waitTicks(12);
             sp.getServer().runOnServer(server -> {
                 ServerPlayerEntity p = player(server);
                 PowerManager.select(p, "tempest");
-                PowerManager.use(p, 1, 0);
+                PowerManager.resetCooldowns(p);
+                PowerManager.use(p, 2, 0);
             });
-            ctx.waitTicks(6);
+            ctx.waitTicks(4);
             ctx.takeScreenshot("c01_combo");
 
             // world reactions: fire melts snow and lights campfires
