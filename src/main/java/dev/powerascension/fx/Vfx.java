@@ -38,7 +38,7 @@ public final class Vfx {
     public static final String TAG = "powerascension_fx";
 
     public enum Sprite {
-        FLARE, RING, SHELL, PILLAR, BOLT, WING, STAR, FISSURE;
+        FLARE, RING, SHELL, PILLAR, BOLT, WING, STAR, FISSURE, SPIKE;
 
         public Item item() {
             return FxItems.get(this);

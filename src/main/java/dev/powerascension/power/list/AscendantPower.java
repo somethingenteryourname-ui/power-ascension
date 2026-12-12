@@ -214,71 +214,199 @@ public final class AscendantPower {
         }
         foes.sort(Comparator.comparingDouble(e -> e.squaredDistanceTo(c.p())));
         List<LivingEntity> list = new ArrayList<>(foes.subList(0, Math.min(200, foes.size())));
-        PowerManager.grantBlastImmunity(c.p(), 200);
-        PowerManager.effectLasts(30 + list.size() / 3 + 20);
+        int perTick = 3;
+        int lift = 20;
+        int strikeStart = 34;
+        int strikeTicks = (list.size() + perTick - 1) / perTick;
+        int finale = strikeStart + strikeTicks + 14;
+        PowerManager.grantBlastImmunity(c.p(), finale + 40);
+        PowerManager.effectLasts(finale + 10);
 
-        // the sky opens: a giant rotating sigil far above you
+        // ---- the sky opens: a giant rotating sigil far above you
         Vec3d above = c.pos().add(0, 45, 0);
         float size = (float) c.r(60);
         DisplayEntity[] rings = {
-                Vfx.sprite(c.w(), above, Vfx.Sprite.RING, GOLD, DisplayEntity.BillboardMode.FIXED, 0.5f, 140),
-                Vfx.sprite(c.w(), above.add(0, -3, 0), Vfx.Sprite.RING, WHITE, DisplayEntity.BillboardMode.FIXED, 0.5f, 140),
-                Vfx.sprite(c.w(), above.add(0, -6, 0), Vfx.Sprite.RING, LIGHT, DisplayEntity.BillboardMode.FIXED, 0.5f, 140)};
-        float[] scales = {size * 2f, size * 1.4f, size * 0.8f};
-        Scheduler.repeat(c.p(), 130, age -> {
+                Vfx.sprite(c.w(), above, Vfx.Sprite.RING, GOLD, DisplayEntity.BillboardMode.FIXED, 0.5f, finale + 30),
+                Vfx.sprite(c.w(), above.add(0, -3, 0), Vfx.Sprite.RING, WHITE, DisplayEntity.BillboardMode.FIXED, 0.5f, finale + 30),
+                Vfx.sprite(c.w(), above.add(0, -6, 0), Vfx.Sprite.RING, LIGHT, DisplayEntity.BillboardMode.FIXED, 0.5f, finale + 30),
+                Vfx.sprite(c.w(), above.add(0, -9, 0), Vfx.Sprite.STAR, GOLD, DisplayEntity.BillboardMode.FIXED, 0.5f, finale + 30)};
+        float[] scales = {size * 2f, size * 1.4f, size * 0.8f, size * 0.9f};
+        Scheduler.repeat(c.p(), finale + 24, age -> {
             if (age % 2 != 0) return;
+            float grow = Math.min(1f, age / 20f);
+            float fade = age > finale ? Math.max(0.01f, (finale + 22 - age) / 22f) : 1f;
             for (int i = 0; i < rings.length; i++) {
-                float grow = Math.min(1f, age / 20f);
-                float fade = age > 110 ? (130 - age) / 20f : 1f;
-                Vfx.scaleTo(rings[i], new Vector3f(scales[i] * grow * fade), new Quaternionf().rotateY(age * 0.02f * (i % 2 == 0 ? 1 : -1.5f)), 2);
+                Quaternionf rot = i == 3
+                        ? new Quaternionf().rotateX((float) (Math.PI / 2)).rotateZ(age * 0.015f)
+                        : new Quaternionf().rotateY(age * 0.02f * (i % 2 == 0 ? 1 : -1.5f));
+                Vfx.scaleTo(rings[i], new Vector3f(scales[i] * grow * fade), rot, 2);
             }
         });
-        MythicPowers.flash(c, above, Vfx.Sprite.FLARE, GOLD, 60f, 12, 90, 25);
-        MythicPowers.flash(c, above, Vfx.Sprite.STAR, WHITE, 80f, 12, 90, 25);
-        MythicPowers.pillar(c, c.pos(), GOLD, 6f, 46f, 6, 100, 20);
+        MythicPowers.flash(c, above, Vfx.Sprite.FLARE, GOLD, 60f, 12, finale - 12, 25);
+        MythicPowers.flash(c, above, Vfx.Sprite.STAR, WHITE, 80f, 12, finale - 12, 25);
+        MythicPowers.pillar(c, c.pos(), GOLD, 6f, 46f, 6, finale, 20);
+        MythicPowers.pillar(c, c.pos(), WHITE, 2f, 46f, 6, finale, 20);
         Fx.sound(c.w(), c.pos(), ModSounds.HOLY_CHOIR, 5f, 0.7f);
         Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_BELL_USE, 4f, 0.4f);
         Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 4f, 0.5f);
+        Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_END_PORTAL_SPAWN, 2f, 1.4f);
 
-        // every monster is lifted up and frozen, awaiting judgment
+        // ---- every monster is lifted up into the air and held there, awaiting judgment
+        java.util.Set<LivingEntity> held = new java.util.HashSet<>();
+        java.util.Map<LivingEntity, DisplayEntity> marks = new java.util.HashMap<>();
         for (LivingEntity e : list) {
-            e.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 22, 1));
-            e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 200, 6));
-            e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 200, 4));
-            e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 200, 0));
-            Fx.line(c.w(), Fx.dust(GOLD, 0.8f), e.getEntityPos().add(0, 1, 0), e.getEntityPos().add(0, 8, 0), 0.6, 1, 0.03);
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, lift, 2));
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, finale + 40, 6));
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, finale + 40, 4));
+            e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, finale + 40, 0));
+            Vec3d feet = Targets.ground(c.w(), e.getEntityPos());
+            MythicPowers.ringWave(c, feet.add(0, 0.15, 0), GOLD, Math.max(3f, e.getWidth() * 4f), 12, new Quaternionf());
+            Fx.p(c.w(), ParticleTypes.END_ROD, feet.add(0, 0.3, 0), 10, 0.5, 0.05);
+            // a spinning golden mark around the chest
+            DisplayEntity mark = Vfx.sprite(c.w(), chest(e), Vfx.Sprite.RING, GOLD, DisplayEntity.BillboardMode.FIXED, 0.01f, finale + 10);
+            if (mark != null) {
+                follow(mark);
+                marks.put(e, mark);
+            }
         }
+        Fx.sound(c.w(), c.pos(), SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 3f, 0.7f);
 
-        // then the pillars fall, one after another
-        int perTick = 3;
-        Scheduler.repeat(c.p(), 30 + (list.size() + perTick - 1) / perTick + 1, age -> {
-            if (age < 30) return;
-            int start = (age - 30) * perTick;
+        Scheduler.repeat(c.p(), finale, age -> {
+            // stop them in the air once they have risen
+            if (age == lift) {
+                for (LivingEntity e : list) {
+                    if (!e.isAlive()) continue;
+                    if (!e.hasNoGravity()) {
+                        e.setNoGravity(true);
+                        held.add(e);
+                    }
+                    e.removeStatusEffect(StatusEffects.LEVITATION);
+                    Targets.setVel(e, Vec3d.ZERO);
+                }
+            }
+            int shown = 0;
+            for (LivingEntity e : list) {
+                DisplayEntity mark = marks.get(e);
+                if (!e.isAlive()) continue;
+                if (age > lift && held.contains(e)) Targets.setVel(e, new Vec3d(0, Math.sin((age + e.getId()) * 0.25) * 0.02, 0));
+                if (mark != null && !mark.isRemoved()) {
+                    Vfx.moveTo(mark, chest(e));
+                    if (age % 2 == 0) {
+                        float w = Math.max(1.6f, e.getWidth() * 2.6f) * Math.min(1f, age / 8f);
+                        Vfx.scaleTo(mark, new Vector3f(w), new Quaternionf().rotateX(0.35f).rotateY(age * 0.25f), 2);
+                    }
+                }
+                // chains of light from the sigil to the nearest ones, and motes swirling around them
+                if (shown++ < 40 && age % 5 == 0 && age < strikeStart + 6) {
+                    Fx.line(c.w(), Fx.dust(GOLD, 0.9f), chest(e), new Vec3d(e.getX(), above.y - 8, e.getZ()), 1.5, 1, 0.02);
+                    Fx.ring(c.w(), Fx.dust(LIGHT, 0.8f), chest(e), e.getWidth() + 0.6, 10, age * 0.3);
+                }
+            }
+            if (age == lift) Fx.sound(c.w(), c.pos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 3f, 0.6f);
+        });
+
+        // ---- then judgment: a pillar from the heavens and huge golden spikes stab each one through the chest
+        Scheduler.repeat(c.p(), strikeStart + strikeTicks + 1, age -> {
+            if (age < strikeStart) return;
+            int start = (age - strikeStart) * perTick;
             for (int i = start; i < Math.min(list.size(), start + perTick); i++) {
                 LivingEntity e = list.get(i);
                 if (!e.isAlive()) continue;
-                Vec3d at = e.getEntityPos();
-                MythicPowers.smite(c, at, GOLD);
-                MythicPowers.ringWave(c, Targets.ground(c.w(), at).add(0, 0.1, 0), WHITE, 7f, 10, new Quaternionf());
-                boolean undead = e.getType().isIn(EntityTypeTags.UNDEAD);
-                e.setOnFireFor(10);
-                MythicPowers.lootingHit(c, e, c.dmg(undead ? 400 : 250));
+                judge(c, e, marks.get(e), held.contains(e));
             }
         });
 
-        // a final wave of light washes over the whole land
-        int finale = 30 + list.size() / perTick + 10;
+        // ---- a final wave of light washes over the whole land, and the sigil closes
         Scheduler.later(c.p(), finale, () -> {
+            for (LivingEntity e : held) if (e.isAlive()) e.setNoGravity(false);
+            for (DisplayEntity m : marks.values()) Vfx.kill(m);
             Vec3d at = c.pos().add(0, 0.3, 0);
             MythicPowers.ringWave(c, at, GOLD, (float) c.r(128) * 2f, 30, new Quaternionf());
             MythicPowers.ringWave(c, at.add(0, 1.5, 0), WHITE, (float) c.r(90) * 2f, 24, new Quaternionf());
+            MythicPowers.ringWave(c, above, GOLD, size * 2.6f, 20, new Quaternionf());
             MythicPowers.flash(c, c.chest(), Vfx.Sprite.FLARE, WHITE, 20f, 2, 2, 14);
+            MythicPowers.flash(c, above, Vfx.Sprite.FLARE, WHITE, 90f, 2, 3, 18);
+            Fx.p(c.w(), ParticleTypes.TOTEM_OF_UNDYING, c.chest(), 200, 1.2, 1.0);
             Fx.sound(c.w(), at, ModSounds.SUPERNOVA_BLAST, 3f, 1.8f);
             Fx.sound(c.w(), at, ModSounds.HOLY_CHOIR, 3f, 1.3f);
             for (LivingEntity e : Targets.enemies(c, at, c.r(128))) MythicPowers.lootingHit(c, e, c.dmg(120));
         });
         c.p().sendMessage(Text.literal("Judgment falls on " + list.size() + " monsters.").withColor(LIGHT), true);
         return true;
+    }
+
+    private static Vec3d chest(LivingEntity e) {
+        return e.getEntityPos().add(0, e.getHeight() * 0.62, 0);
+    }
+
+    /** One monster's judgment: a pillar of light, then 4 giant golden spikes thrust into its chest. */
+    private static void judge(Ctx c, LivingEntity e, DisplayEntity mark, boolean held) {
+        Vec3d heart = chest(e);
+        MythicPowers.smite(c, e.getEntityPos(), GOLD);
+        if (mark != null) {
+            Vfx.scaleTo(mark, new Vector3f(Math.max(1.6f, e.getWidth() * 2.6f) * 2.2f), new Quaternionf().rotateX(0.35f), 3);
+            Scheduler.later(c.p(), 4, () -> Vfx.kill(mark));
+        }
+        float big = Math.max(1f, e.getHeight() / 1.9f);
+        double baseYaw = Fx.rand(0, Math.PI * 2);
+        for (int k = 0; k < 4; k++) {
+            // three spikes rise at an angle from around it, one comes down from above
+            double yaw = baseYaw + k * (Math.PI * 2 / 3);
+            double pitch = k == 3 ? Math.toRadians(80) : Math.toRadians(-Fx.rand(25, 45));
+            // direction the spike travels (from where it appears toward the heart): down for the top one, up-and-in for the others
+            Vec3d dir = new Vec3d(Math.cos(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch));
+            float len = (float) Fx.rand(3.8, 4.8) * big;
+            float wdt = 1.25f * big;
+            Vec3d end = heart.subtract(dir.multiply(len / 2 - 0.7 * big));
+            Vec3d start = heart.subtract(dir.multiply(len / 2 + 7));
+            Quaternionf rot = new Quaternionf().rotationTo(0, 1, 0, (float) dir.x, (float) dir.y, (float) dir.z);
+            int delay = k == 3 ? 3 : k;
+            int color = k == 3 ? WHITE : (k == 1 ? LIGHT : GOLD);
+            Scheduler.later(c.p(), delay, () -> {
+                DisplayEntity spike = Vfx.sprite(c.w(), start, Vfx.Sprite.SPIKE, color, DisplayEntity.BillboardMode.FIXED, 0.01f, 30);
+                if (spike == null) return;
+                ((DisplayEntityInvoker) spike).pa$setTeleportDuration(3);
+                Vfx.next(c.p(), () -> {
+                    Vfx.set(spike, new Vector3f(), rot, new Vector3f(wdt, len, wdt), 2);
+                    Vfx.moveTo(spike, end);
+                });
+                Fx.line(c.w(), Fx.dust(color, 1.0f), start, end, 0.6, 1, 0.02);
+                // lodged in the chest, then shatter into light
+                Scheduler.later(c.p(), 19, () -> {
+                    Vfx.set(spike, new Vector3f(), rot, new Vector3f(wdt * 1.6f, len * 0.2f, wdt * 1.6f), 4);
+                    Fx.line(c.w(), ParticleTypes.END_ROD, end.subtract(dir.multiply(len / 2)), end.add(dir.multiply(len / 2)), 0.5, 1, 0.08);
+                });
+            });
+        }
+        // the moment the spikes hit
+        Scheduler.later(c.p(), 4, () -> {
+            MythicPowers.flash(c, heart, Vfx.Sprite.STAR, WHITE, 5f * big, 1, 2, 8);
+            MythicPowers.flash(c, heart, Vfx.Sprite.FLARE, GOLD, 4f * big, 1, 3, 8);
+            Fx.p(c.w(), ParticleTypes.CRIT, heart, 30, 0.4, 0.6);
+            Fx.p(c.w(), ParticleTypes.ENCHANTED_HIT, heart, 20, 0.4, 0.5);
+            Fx.p(c.w(), Fx.dust(GOLD, 1.4f), heart, 20, 0.5, 0.2);
+            Fx.sound(c.w(), heart, SoundEvents.ITEM_TRIDENT_HIT, 1.6f, 0.6f);
+            Fx.sound(c.w(), heart, SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 1.6f, 0.7f);
+            Fx.sound(c.w(), heart, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
+            if (!e.isAlive()) return;
+            boolean undead = e.getType().isIn(EntityTypeTags.UNDEAD);
+            e.setOnFireFor(10);
+            MythicPowers.lootingHit(c, e, c.dmg(undead ? 400 : 250));
+            if (held && e.isAlive()) e.setNoGravity(false);
+            if (!e.isAlive()) {
+                // its soul rises out of the light
+                Scheduler.repeat(c.p(), 16, t -> {
+                    if (t % 2 != 0) return;
+                    Fx.p(c.w(), ParticleTypes.SOUL, heart.add(0, t * 0.18, 0), 2, 0.25, 0.02);
+                    Fx.p(c.w(), ParticleTypes.END_ROD, heart.add(0, t * 0.25, 0), 1, 0.15, 0.02);
+                });
+            }
+        });
+        Scheduler.later(c.p(), 23, () -> {
+            Fx.sound(c.w(), heart, SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK, 1.2f, 1.4f);
+            Fx.p(c.w(), ParticleTypes.END_ROD, heart, 25, 0.8, 0.15);
+            Fx.p(c.w(), Fx.dust(LIGHT, 1.2f), heart, 15, 0.9, 0.1);
+        });
     }
 
     // ================================================================== 3. DIVINE AEGIS

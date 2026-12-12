@@ -132,7 +132,7 @@ public class PowerFxGameTest implements FabricClientGameTest {
 
             int x = 200;
             showcase(ctx, sp, x += 160, "ascendant", 0, Perspective.THIRD_PERSON_BACK, 4, "a1_ascension", 22, 60);
-            showcase(ctx, sp, x += 160, "ascendant", 1, Perspective.FIRST_PERSON, 6, "a2_judgment", 22, 45);
+            showcase(ctx, sp, x += 160, "ascendant", 1, Perspective.FIRST_PERSON, 6, "a2_judgment", 26, 39, 47);
             showcase(ctx, sp, x += 160, "ascendant", 2, Perspective.THIRD_PERSON_BACK, 4, "a3_aegis", 15);
             showcase(ctx, sp, x += 160, "ascendant", 3, Perspective.FIRST_PERSON, 5, "a4_seraphs_wrath", 30, 60);
             shotPitch = 3;
