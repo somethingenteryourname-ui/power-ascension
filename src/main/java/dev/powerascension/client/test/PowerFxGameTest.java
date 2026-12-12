@@ -130,53 +130,139 @@ public class PowerFxGameTest implements FabricClientGameTest {
             ctx.takeScreenshot("01_menu");
             ctx.setScreen(() -> null);
 
-            int x = 200;
-            showcase(ctx, sp, x += 160, "ascendant", 0, Perspective.THIRD_PERSON_BACK, 4, "a1_ascension", 22, 60);
-            showcase(ctx, sp, x += 160, "ascendant", 1, Perspective.FIRST_PERSON, 6, "a2_judgment", 26, 39, 47);
-            showcase(ctx, sp, x += 160, "ascendant", 2, Perspective.THIRD_PERSON_BACK, 4, "a3_aegis", 15);
-            showcase(ctx, sp, x += 160, "ascendant", 3, Perspective.FIRST_PERSON, 5, "a4_seraphs_wrath", 30, 60);
-            shotPitch = 3;
-            sp.getServer().runCommand("clear @a");
-            beforeUse = "execute as @a at @s run fill ~-2 ~-3 ~27 ~2 ~-1 ~29 minecraft:diamond_ore"
-                    + "|execute as @a at @s run fill ~-2 ~-3 ~30 ~2 ~-1 ~31 minecraft:iron_ore"
-                    + "|execute as @a at @s run fill ~-2 ~-3 ~32 ~2 ~-1 ~32 minecraft:nether_gold_ore"
-                    + "|execute as @a at @s run fill ~-2 ~-3 ~25 ~2 ~-1 ~26 minecraft:amethyst_block"
-                    + "|execute as @a at @s run fill ~5 ~0 ~28 ~7 ~3 ~30 minecraft:oak_log"
-                    + "|execute as @a at @s run fill ~-2 ~0 ~34 ~2 ~3 ~34 minecraft:birch_log";
-            showcase(ctx, sp, x += 160, "ascendant", 4, Perspective.FIRST_PERSON, 3, "a5_rapture", 30, 56, 100);
-            beforeUse = null;
+            // settings + skill tree screens
+            ctx.setScreen(() -> new dev.powerascension.client.ConfigScreen(null));
+            ctx.waitTicks(3);
+            ctx.takeScreenshot("01b_settings");
             sp.getServer().runOnServer(server -> {
                 ServerPlayerEntity p = player(server);
-                java.util.Map<String, Integer> got = new java.util.TreeMap<>();
-                for (int i = 0; i < p.getInventory().size(); i++) {
-                    net.minecraft.item.ItemStack st = p.getInventory().getStack(i);
-                    if (!st.isEmpty()) got.merge(net.minecraft.registry.Registries.ITEM.getId(st.getItem()).getPath(), st.getCount(), Integer::sum);
-                }
-                System.out.println("RAPTURE_TEST inventory=" + got);
-                System.out.println("RAPTURE_TEST harvested=" + dev.powerascension.power.list.AscendantPower.LAST_HARVEST);
-                int diamonds = got.getOrDefault("diamond", 0);
-                int onGround = 0;
-                for (net.minecraft.entity.ItemEntity it : ((ServerWorld) p.getEntityWorld()).getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
-                        p.getBoundingBox().expand(6), e -> true)) onGround += it.getStack().getCount();
-                System.out.println("RAPTURE_TEST diamonds_in_inventory=" + diamonds + " items_left_at_feet=" + onGround);
+                PowerData.set(p, PowerData.get(p).withSkills("nebula", new int[]{12, 25, 8}));
+                PowerManager.sync(p);
             });
-            shotPitch = 8;
-            showcase(ctx, sp, x += 160, "blacksun", 0, Perspective.FIRST_PERSON, 4, "02_eclipse_beam", 15);
-            showcase(ctx, sp, x += 160, "blacksun", 3, Perspective.FIRST_PERSON, 5, "03_black_sun_collapse", 40, 70);
-            showcase(ctx, sp, x += 160, "leviathan", 2, Perspective.FIRST_PERSON, 5, "04_tsunami", 10);
-            showcase(ctx, sp, x += 160, "leviathan", 3, Perspective.FIRST_PERSON, 6, "05_wrath_of_the_deep", 20);
-            showcase(ctx, sp, x += 160, "stormlord", 3, Perspective.FIRST_PERSON, 6, "06_ragnarok", 30);
-            showcase(ctx, sp, x += 160, "dragonheart", 3, Perspective.THIRD_PERSON_BACK, 4, "07_dragon_form", 30);
-            showcase(ctx, sp, x += 160, "dragonheart", 0, Perspective.FIRST_PERSON, 4, "08_dragon_breath", 14);
-            showcase(ctx, sp, x += 160, "absolutezero", 3, Perspective.FIRST_PERSON, 6, "09_absolute_zero", 12);
-            showcase(ctx, sp, x += 160, "absolutezero", 0, Perspective.FIRST_PERSON, 4, "10_glacial_spike", 12);
-            showcase(ctx, sp, x += 160, "nebula", 3, Perspective.FIRST_PERSON, 6, "11_big_bang", 30, 50);
-            showcase(ctx, sp, x += 160, "reaper", 3, Perspective.FIRST_PERSON, 6, "12_deaths_door", 10);
-            showcase(ctx, sp, x += 160, "genesis", 3, Perspective.FIRST_PERSON, 5, "13_world_tree", 30);
-            showcase(ctx, sp, x += 160, "reality", 0, Perspective.FIRST_PERSON, 4, "14_reality_slash", 3);
-            showcase(ctx, sp, x += 160, "phoenix", 3, Perspective.FIRST_PERSON, 4, "15_firebird", 15);
-            showcase(ctx, sp, x += 160, "quake", 2, Perspective.FIRST_PERSON, 4, "16_stone_spikes", 8);
-            showcase(ctx, sp, x += 160, "titan", 3, Perspective.THIRD_PERSON_BACK, 0, "17_colossus", 20);
+            ctx.waitTicks(3);
+            ctx.setScreen(() -> new dev.powerascension.client.SkillTreeScreen(null, "nebula"));
+            ctx.waitTicks(3);
+            ctx.takeScreenshot("01c_skill_tree");
+            ctx.setScreen(() -> null);
+
+            int x = 200;
+            // the ten new powers
+            showcase(ctx, sp, x += 160, "mirage", 0, Perspective.THIRD_PERSON_BACK, 4, "n01_mirror_image", 20);
+            showcase(ctx, sp, x += 160, "mirage", 3, Perspective.FIRST_PERSON, 6, "n02_hall_of_mirrors", 40);
+            showcase(ctx, sp, x += 160, "sandstorm", 3, Perspective.THIRD_PERSON_BACK, 6, "n03_desert_storm", 30);
+            showcase(ctx, sp, x += 160, "architect", 0, Perspective.FIRST_PERSON, 3, "n04_raise_wall", 10);
+            showcase(ctx, sp, x += 160, "architect", 3, Perspective.THIRD_PERSON_BACK, 6, "n05_fortress", 30);
+            showcase(ctx, sp, x += 160, "beastmaster", 0, Perspective.FIRST_PERSON, 4, "n06_spirit_wolves", 30);
+            showcase(ctx, sp, x += 160, "beastmaster", 3, Perspective.THIRD_PERSON_BACK, 6, "n07_spirit_steed", 18);
+            showcase(ctx, sp, x += 160, "crystal", 3, Perspective.FIRST_PERSON, 6, "n08_geode_burst", 20);
+            showcase(ctx, sp, x += 160, "necromancer", 3, Perspective.THIRD_PERSON_BACK, 6, "n09_army_of_the_dead", 40);
+            showcase(ctx, sp, x += 160, "puppeteer", 3, Perspective.FIRST_PERSON, 6, "n10_grand_performance", 20);
+            showcase(ctx, sp, x += 160, "lunar", 3, Perspective.FIRST_PERSON, 5, "n11_falling_moon", 30, 54);
+            showcase(ctx, sp, x += 160, "forge", 3, Perspective.THIRD_PERSON_BACK, 5, "n12_mech_suit", 35);
+            showcase(ctx, sp, x += 160, "constellation", 0, Perspective.FIRST_PERSON, 6, "n13_star_link", 22);
+            showcase(ctx, sp, x += 160, "constellation", 2, Perspective.THIRD_PERSON_BACK, 6, "n14_celestial_sigil", 40);
+            showcase(ctx, sp, x += 160, "constellation", 3, Perspective.FIRST_PERSON, 6, "n15_night_sky_falls", 45, 90);
+
+            // a charged critical ability + an elemental combo (Frost marks, Tempest shatters)
+            place(sp, x += 160, 0, 8);
+            husks(sp, 4, 6);
+            ctx.waitTicks(5);
+            sp.getServer().runOnServer(server -> {
+                ServerPlayerEntity p = player(server);
+                PowerData d = PowerData.get(p).withLevel("frost", 5).withLevel("tempest", 5).withSelected("frost")
+                        .withMasteryXp("frost", dev.powerascension.power.Mastery.totalFor(30)).withSkills("frost", new int[]{25, 0, 0});
+                PowerData.set(p, d);
+                PowerManager.use(p, 1, 40);
+            });
+            ctx.waitTicks(10);
+            sp.getServer().runOnServer(server -> {
+                ServerPlayerEntity p = player(server);
+                PowerManager.select(p, "tempest");
+                PowerManager.use(p, 1, 0);
+            });
+            ctx.waitTicks(6);
+            ctx.takeScreenshot("c01_combo");
+
+            // world reactions: fire melts snow and lights campfires
+            place(sp, x += 160, 0, 30);
+            sp.getServer().runCommand("execute as @a at @s run fill ~-3 ~ ~2 ~3 ~ ~6 minecraft:snow");
+            sp.getServer().runCommand("execute as @a at @s run setblock ~ ~ ~3 minecraft:campfire[lit=false]");
+            ctx.waitTicks(3);
+            grantLevel(sp, "inferno", 5, 0);
+            use(sp, 0);
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("c02_world_reaction");
+
+            // Awakened mobs and a Temple Guardian
+            place(sp, x += 160, 0, 10);
+            sp.getServer().runOnServer(server -> {
+                ServerPlayerEntity p = player(server);
+                ServerWorld w = (ServerWorld) p.getEntityWorld();
+                dev.powerascension.mob.Awakened.Kind[] kinds = dev.powerascension.mob.Awakened.Kind.values();
+                for (int i = 0; i < kinds.length; i++) {
+                    var z = net.minecraft.entity.EntityType.ZOMBIE.create(w, net.minecraft.entity.SpawnReason.COMMAND);
+                    if (z == null) continue;
+                    z.refreshPositionAndAngles(p.getX() - 4 + i * 2, p.getY(), p.getZ() + 7, 180, 0);
+                    z.setPersistent();
+                    z.setAiDisabled(true);
+                    w.spawnEntity(z);
+                    dev.powerascension.mob.Awakened.awaken(z, kinds[i], false);
+                }
+                server.getCommandManager().parseAndExecute(server.getCommandSource(), String.format(
+                        "summon wither_skeleton %.1f %.1f %.1f {Tags:[\"pa_guardian\"],NoAI:1b}", p.getX(), p.getY(), p.getZ() + 11));
+            });
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("m01_awakened");
+
+            // a ruined temple
+            place(sp, x += 160, 0, 25);
+            sp.getServer().runCommand("execute as @a at @s run place feature powerascension:ascension_temple ~ ~ ~14");
+            sp.getServer().runOnServer(server -> {
+                ServerPlayerEntity p = player(server);
+                p.teleport((ServerWorld) p.getEntityWorld(), p.getX(), p.getY() + 9, p.getZ() + 3, java.util.Set.of(), 0, 40, false);
+            });
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("m02_temple");
+
+            // the altar ritual
+            place(sp, x += 160, 0, 15);
+            sp.getServer().runCommand("execute as @a at @s run setblock ~ ~ ~4 powerascension:ascension_altar");
+            grantLevel(sp, "solar", 1, 0);
+            view(ctx, Perspective.THIRD_PERSON_BACK);
+            sp.getServer().runOnServer(server -> {
+                ServerPlayerEntity p = player(server);
+                net.minecraft.util.math.BlockPos altar = p.getBlockPos().add(0, 0, 4);
+                net.minecraft.item.ItemStack amp = new net.minecraft.item.ItemStack(dev.powerascension.item.ModItems.AMPLIFIERS[1]);
+                dev.powerascension.block.AltarRitual.start(p, altar, amp);
+            });
+            ctx.waitTicks(55);
+            ctx.takeScreenshot("m03_altar_ritual");
+            ctx.waitTicks(55);
+            ctx.takeScreenshot("m04_altar_done");
+            sp.getServer().runOnServer(server -> System.out.println("ALTAR_TEST solar_level=" + PowerData.get(player(server)).level("solar")
+                    + " mastery_xp=" + PowerData.get(player(server)).masteryXp("solar")));
+
+            // the boss
+            place(sp, x += 160, 0, 5);
+            view(ctx, Perspective.FIRST_PERSON);
+            sp.getServer().runCommand("time set night");
+            sp.getServer().runCommand("gamemode survival @a");
+            sp.getServer().runCommand("effect give @a minecraft:resistance 120 255 true");
+            sp.getServer().runCommand("effect give @a minecraft:instant_health 1 10 true");
+            sp.getServer().runOnServer(server -> {
+                ServerPlayerEntity p = player(server);
+                dev.powerascension.mob.FallenAscendant.summon(p, p.getEntityPos().add(0, 0, 9));
+            });
+            ctx.waitTicks(40);
+            ctx.takeScreenshot("b01_boss_summon");
+            ctx.waitTicks(60);
+            ctx.takeScreenshot("b02_boss");
+            ctx.waitTicks(80);
+            ctx.takeScreenshot("b03_boss_attack");
+            sp.getServer().runCommand("kill @e[tag=pa_fallen_ascendant]");
+            ctx.waitTicks(10);
+            ctx.takeScreenshot("b04_boss_defeated");
+            sp.getServer().runCommand("gamemode creative @a");
         }
     }
 }

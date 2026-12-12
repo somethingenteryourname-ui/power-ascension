@@ -37,6 +37,7 @@ public final class Powers {
         NewPowers.register();
         NewMythics.register();
         ExtraAbilities.register();
+        dev.powerascension.power.list.ExpansionPowers.register();
         aims();
     }
 

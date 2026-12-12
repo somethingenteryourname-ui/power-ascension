@@ -228,6 +228,7 @@ public final class Passives {
 
     public static void afterDeath(LivingEntity victim, DamageSource source) {
         if (source.getAttacker() instanceof ServerPlayerEntity p && victim != p) {
+            dev.powerascension.power.list.Minions.recordKill(p, victim, PowerManager.now());
             Passive pa = of(p);
             if (pa != null && pa.has(Flag.KILL_HEAL)) {
                 p.heal(4f);

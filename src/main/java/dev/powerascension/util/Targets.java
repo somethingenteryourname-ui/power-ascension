@@ -39,6 +39,7 @@ public final class Targets {
     /** Hostile mobs, or any mob that is currently attacking you. Area powers only hit these. */
     public static boolean isEnemy(LivingEntity e, ServerPlayerEntity p) {
         if (!isValid(e, p)) return false;
+        if (dev.powerascension.power.list.Minions.isAlly(e) || e.getCommandTags().contains("pa_decoy")) return false;
         if (e instanceof MerchantEntity) return false;
         if (e instanceof Monster) return true;
         return e instanceof MobEntity m && m.getTarget() == p;
