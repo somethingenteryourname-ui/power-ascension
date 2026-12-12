@@ -172,7 +172,7 @@ public class PowerFxGameTest implements FabricClientGameTest {
                 PowerData d = PowerData.get(p).withLevel("frost", 5).withLevel("tempest", 5).withSelected("frost")
                         .withMasteryXp("frost", dev.powerascension.power.Mastery.totalFor(30)).withSkills("frost", new int[]{25, 0, 0});
                 PowerData.set(p, d);
-                PowerManager.use(p, 0, 40);
+                PowerManager.use(p, 1, 40);
             });
             ctx.waitTicks(12);
             sp.getServer().runOnServer(server -> {
@@ -181,8 +181,11 @@ public class PowerFxGameTest implements FabricClientGameTest {
                 PowerManager.resetCooldowns(p);
                 PowerManager.use(p, 2, 0);
             });
-            ctx.waitTicks(4);
+            ctx.waitTicks(6);
             ctx.takeScreenshot("c01_combo");
+            sp.getServer().runOnServer(server -> System.out.println("COMBO_TEST advancement="
+                    + player(server).getAdvancementTracker().getProgress(server.getAdvancementLoader().get(
+                    dev.powerascension.PowerAscension.id("combo"))).isDone()));
 
             // world reactions: fire melts snow and lights campfires
             place(sp, x += 160, 0, 30);
@@ -217,7 +220,16 @@ public class PowerFxGameTest implements FabricClientGameTest {
 
             // a ruined temple
             place(sp, x += 160, 0, 25);
-            sp.getServer().runCommand("execute as @a at @s run place feature powerascension:ascension_temple ~ ~ ~14");
+            sp.getServer().runCommand("execute as @a at @s run fill ~-8 ~-1 ~6 ~8 ~-1 ~22 minecraft:grass_block");
+            sp.getServer().runCommand("execute as @a at @s run fill ~-8 ~ ~6 ~8 ~12 ~22 minecraft:air");
+            sp.getServer().runOnServer(server -> {
+                ServerPlayerEntity p = player(server);
+                ServerWorld w = (ServerWorld) p.getEntityWorld();
+                var cf = w.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.CONFIGURED_FEATURE)
+                        .get(dev.powerascension.PowerAscension.id("ascension_temple"));
+                boolean ok = cf != null && cf.generate(w, w.getChunkManager().getChunkGenerator(), w.getRandom(), p.getBlockPos().add(0, 0, 14));
+                System.out.println("TEMPLE_TEST placed=" + ok + " feature=" + (cf != null));
+            });
             sp.getServer().runOnServer(server -> {
                 ServerPlayerEntity p = player(server);
                 p.teleport((ServerWorld) p.getEntityWorld(), p.getX(), p.getY() + 9, p.getZ() + 3, java.util.Set.of(), 0, 40, false);

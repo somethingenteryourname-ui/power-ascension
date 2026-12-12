@@ -158,7 +158,9 @@ public final class Combos {
         Fx.ring(w, Fx.dust(a.color, 1.6f), at, 1.4, 24, 0);
         Fx.ring(w, Fx.dust(b.color, 1.6f), at, 1.8, 24, 0.5);
         Fx.p(w, ParticleTypes.ENCHANTED_HIT, at, 25, 0.5, 0.4);
-        c.p().sendMessage(Text.literal("⚡ COMBO: " + name + "! ⚡").withColor(color).formatted(Formatting.BOLD), true);
+        // shown a tick later so the ability's own name doesn't cover it
+        Text msg = Text.literal("⚡ COMBO: " + name + "! ⚡").withColor(color).formatted(Formatting.BOLD);
+        dev.powerascension.util.Scheduler.later(c.p(), 1, () -> c.p().sendMessage(msg, true));
         ModAdvancements.grant(c.p(), "combo");
         PowerManager.addMastery(c.p(), c.power(), 3);
     }
