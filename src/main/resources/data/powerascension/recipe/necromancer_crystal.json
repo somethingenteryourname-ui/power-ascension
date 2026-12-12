@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XHX",
+    "SYS",
+    "XSX"
+  ],
+  "key": {
+    "X": "minecraft:bone_block",
+    "S": "powerascension:power_shard",
+    "H": "powerascension:ascended_heart",
+    "Y": "minecraft:wither_skeleton_skull"
+  },
+  "result": {
+    "id": "powerascension:necromancer_crystal",
+    "count": 1
+  }
+}

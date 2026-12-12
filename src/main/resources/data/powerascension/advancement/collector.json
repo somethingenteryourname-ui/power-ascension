@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "powerascension:arcanist_crystal"
+    },
+    "title": "Power Collector",
+    "description": "Own 10 different powers",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "granted"
+    ]
+  ],
+  "parent": "powerascension:legendary"
+}

@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "powerascension:amplifier_1"
+    },
+    "title": "Fully Charged",
+    "description": "Hold an ability key until it is fully charged, then let go",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "granted"
+    ]
+  ],
+  "parent": "powerascension:first_power"
+}

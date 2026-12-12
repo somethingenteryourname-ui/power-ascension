@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "powerascension:cosmic_singularity"
+    },
+    "title": "Mythic",
+    "description": "Absorb a Mythic power",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "granted"
+    ]
+  ],
+  "parent": "powerascension:legendary"
+}

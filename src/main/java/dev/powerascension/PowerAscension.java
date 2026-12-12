@@ -39,6 +39,7 @@ public final class PowerAscension implements ModInitializer {
         Powers.init();
         PowerData.init();
         ModItems.init();
+        dev.powerascension.block.ModBlocks.init();
         FxItems.init();
         ModSounds.init();
         Net.initCommon();
@@ -47,10 +48,21 @@ public final class PowerAscension implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 PowerCommands.register(dispatcher));
 
+        // ruined Ascension temples in the overworld
+        net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.FEATURE, id("ascension_temple"),
+                new dev.powerascension.world.TempleFeature());
+        net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(
+                net.fabricmc.fabric.api.biome.v1.BiomeSelectors.foundInOverworld(),
+                net.minecraft.world.gen.GenerationStep.Feature.SURFACE_STRUCTURES,
+                net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, id("ascension_temple")));
+
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Scheduler.tick();
             Vfx.tick();
             PowerManager.tick(server);
+            long now = PowerManager.now();
+            dev.powerascension.mob.Awakened.tick(server, now);
+            dev.powerascension.mob.FallenAscendant.tick(server, now);
         });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
@@ -72,7 +84,11 @@ public final class PowerAscension implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) ->
                 Passives.afterDamage(entity, source, damage));
 
-        ServerLivingEntityEvents.AFTER_DEATH.register(Passives::afterDeath);
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            Passives.afterDeath(entity, source);
+            dev.powerascension.mob.Awakened.onDeath(entity, source);
+            dev.powerascension.mob.FallenAscendant.onDeath(entity, source);
+        });
 
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity player) {
@@ -81,12 +97,17 @@ public final class PowerAscension implements ModInitializer {
             return true;
         });
 
-        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> Vfx.onEntityLoad(entity));
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            Vfx.onEntityLoad(entity);
+            dev.powerascension.mob.Awakened.onLoad(entity, world);
+            dev.powerascension.mob.FallenAscendant.onLoad(entity);
+        });
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             PowerManager.onServerStopping(server);
             Scheduler.clear();
             Vfx.clearAll();
+            dev.powerascension.mob.FallenAscendant.clear();
         });
 
         LOG.info("Power Ascension loaded with {} powers.", Powers.all().size());

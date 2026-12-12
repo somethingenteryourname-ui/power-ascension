@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XSX",
+    "SCS",
+    "XYX"
+  ],
+  "key": {
+    "X": "minecraft:sandstone",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:breeze_rod"
+  },
+  "result": {
+    "id": "powerascension:sandstorm_crystal",
+    "count": 1
+  }
+}

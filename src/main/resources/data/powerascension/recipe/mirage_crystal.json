@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XSX",
+    "SCS",
+    "XYX"
+  ],
+  "key": {
+    "X": "minecraft:phantom_membrane",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:spyglass"
+  },
+  "result": {
+    "id": "powerascension:mirage_crystal",
+    "count": 1
+  }
+}

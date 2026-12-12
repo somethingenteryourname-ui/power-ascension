@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XHX",
+    "SYS",
+    "XSX"
+  ],
+  "key": {
+    "X": "minecraft:string",
+    "S": "powerascension:power_shard",
+    "H": "powerascension:ascended_heart",
+    "Y": "minecraft:ominous_bottle"
+  },
+  "result": {
+    "id": "powerascension:puppeteer_crystal",
+    "count": 1
+  }
+}

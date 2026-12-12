@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XCX",
+    "SYS",
+    "XCX"
+  ],
+  "key": {
+    "X": "minecraft:lead",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:saddle"
+  },
+  "result": {
+    "id": "powerascension:beastmaster_crystal",
+    "count": 1
+  }
+}

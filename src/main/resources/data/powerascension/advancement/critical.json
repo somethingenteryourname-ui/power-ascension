@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "powerascension:amplifier_2"
+    },
+    "title": "Critical Cast",
+    "description": "Land a critical ability (Might skill tree)",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "granted"
+    ]
+  ],
+  "parent": "powerascension:full_charge"
+}

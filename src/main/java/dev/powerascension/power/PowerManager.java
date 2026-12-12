@@ -296,6 +296,25 @@ public final class PowerManager {
         return true;
     }
 
+    /** Why an amplifier of this tier can't be used right now, or null if it can. */
+    public static String upgradeProblem(ServerPlayerEntity p, int tier) {
+        PowerData d = PowerData.get(p);
+        Power power = Powers.get(d.selected());
+        if (power == null || !d.has(power.id)) return "Select a power first (press K).";
+        int level = d.level(power.id);
+        if (level >= Powers.MAX_LEVEL) return power.name + " is already at max level!";
+        if (level != tier) return power.name + " is level " + level + ". You need an Amplifier " + roman(level) + ".";
+        return null;
+    }
+
+    /** Why this crystal can't be absorbed, or null if it can. */
+    public static String learnProblem(ServerPlayerEntity p, String id) {
+        Power power = Powers.get(id);
+        if (power == null) return "Unknown power.";
+        if (PowerData.get(p).has(id)) return "You already have " + power.name + ".";
+        return null;
+    }
+
     /** Use an amplifier of {@code tier} (1-4) on the selected power. Returns true if consumed. */
     public static boolean upgrade(ServerPlayerEntity p, int tier) {
         PowerData d = PowerData.get(p);

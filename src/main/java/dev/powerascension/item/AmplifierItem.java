@@ -19,6 +19,10 @@ public class AmplifierItem extends Item {
         this.tier = tier;
     }
 
+    public int tier() {
+        return tier;
+    }
+
     @Override
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
         if (user instanceof ServerPlayerEntity sp) {

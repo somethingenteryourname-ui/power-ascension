@@ -31,6 +31,7 @@ public final class ModItems {
     public static Item INFUSED_CORE;
     public static Item ASCENDED_HEART;
     public static Item COSMIC_SINGULARITY;
+    public static Item FALLEN_SIGIL;
     public static final Item[] AMPLIFIERS = new Item[5];
 
     private ModItems() {
@@ -54,7 +55,7 @@ public final class ModItems {
 
     public static void init() {
         POWER_SHARD = register("power_shard", Item::new, new Item.Settings().rarity(Rarity.UNCOMMON)
-                .component(DataComponentTypes.LORE, new LoreComponent(List.of(gray("Crafting material for powers.")))));
+                .component(DataComponentTypes.LORE, new LoreComponent(List.of(gray("Crafting material for powers. Dropped by Awakened mobs.")))));
         INFUSED_CORE = register("infused_core", Item::new, new Item.Settings().rarity(Rarity.RARE)
                 .component(DataComponentTypes.LORE, new LoreComponent(List.of(gray("A stronger power material.")))));
         ASCENDED_HEART = register("ascended_heart", Item::new, new Item.Settings().rarity(Rarity.EPIC).fireproof()
@@ -63,6 +64,13 @@ public final class ModItems {
         COSMIC_SINGULARITY = register("cosmic_singularity", Item::new, new Item.Settings().rarity(Rarity.EPIC).fireproof()
                 .component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)
                 .component(DataComponentTypes.LORE, new LoreComponent(List.of(gray("A collapsed star. Mythic power material.")))));
+
+        FALLEN_SIGIL = register("fallen_sigil", FallenSigilItem::new, new Item.Settings().rarity(Rarity.EPIC).maxCount(16).fireproof()
+                .component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)
+                .component(DataComponentTypes.LORE, new LoreComponent(List.of(
+                        gray("Right-click at night (any time in the"),
+                        gray("Nether or End) to summon the boss:"),
+                        colored("The Fallen Ascendant", 0xD9A11E)))));
 
         for (int tier = 1; tier <= 4; tier++) {
             final int t = tier;

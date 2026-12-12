@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XCX",
+    "SYS",
+    "XCX"
+  ],
+  "key": {
+    "X": "minecraft:bricks",
+    "S": "powerascension:power_shard",
+    "C": "powerascension:infused_core",
+    "Y": "minecraft:crafter"
+  },
+  "result": {
+    "id": "powerascension:architect_crystal",
+    "count": 1
+  }
+}

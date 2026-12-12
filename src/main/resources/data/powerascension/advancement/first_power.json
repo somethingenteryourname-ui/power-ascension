@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "powerascension:ember_crystal"
+    },
+    "title": "Feel the Power",
+    "description": "Use a power ability",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "granted": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "granted"
+    ]
+  ],
+  "parent": "powerascension:root"
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "GDG",
+    "OOO"
+  ],
+  "key": {
+    "I": "powerascension:infused_core",
+    "G": "minecraft:gold_block",
+    "D": "minecraft:diamond_block",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "powerascension:ascension_altar",
+    "count": 1
+  }
+}

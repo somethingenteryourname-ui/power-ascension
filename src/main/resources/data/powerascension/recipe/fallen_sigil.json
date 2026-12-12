@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "SHS",
+    "CSC"
+  ],
+  "key": {
+    "C": "minecraft:crying_obsidian",
+    "S": "powerascension:power_shard",
+    "H": "powerascension:ascended_heart"
+  },
+  "result": {
+    "id": "powerascension:fallen_sigil",
+    "count": 1
+  }
+}

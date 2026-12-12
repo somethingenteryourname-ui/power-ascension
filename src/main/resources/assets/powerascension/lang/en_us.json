@@ -69,5 +69,17 @@
   "item.powerascension.genesis_crystal": "Genesis Crystal",
   "item.powerascension.reality_crystal": "Reality Warper Crystal",
   "key.powerascension.fifth": "Use Power: Final (Lv 5)",
-  "item.powerascension.fx_spike": "Power Effect (spike)"
+  "item.powerascension.fx_spike": "Power Effect (spike)",
+  "item.powerascension.mirage_crystal": "Mirage Crystal",
+  "item.powerascension.sandstorm_crystal": "Sandstorm Crystal",
+  "item.powerascension.architect_crystal": "Architect Crystal",
+  "item.powerascension.beastmaster_crystal": "Beastmaster Crystal",
+  "item.powerascension.crystal_crystal": "Crystal Crystal",
+  "item.powerascension.necromancer_crystal": "Necromancer Crystal",
+  "item.powerascension.puppeteer_crystal": "Puppeteer Crystal",
+  "item.powerascension.lunar_crystal": "Lunar Crystal",
+  "item.powerascension.forge_crystal": "Forge Crystal",
+  "item.powerascension.constellation_crystal": "Constellation Crystal",
+  "item.powerascension.fallen_sigil": "Fallen Sigil",
+  "block.powerascension.ascension_altar": "Ascension Altar"
 }
