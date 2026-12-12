@@ -398,7 +398,7 @@ public final class ExpansionPowers {
                             if (!hit.add(e)) continue;
                             Targets.hit(c, e, c.dmg(12));
                             Targets.push(e, dir.multiply(1.4).add(0, 0.8, 0));
-                            Fx.sound(c.w(), p, SoundEvents.ENTITY_POLAR_BEAR_ATTACK, 1.2f, 0.9f);
+                            Fx.sound(c.w(), p, SoundEvents.ENTITY_RAVAGER_ATTACK, 1.2f, 0.9f);
                         }
                         if (age == 23) {
                             Fx.p(c.w(), Fx.dust(col, 1.6f), p.add(0, 1, 0), 40, 0.8, 0.1);
