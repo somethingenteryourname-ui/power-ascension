@@ -72,6 +72,7 @@ public class PowerFxGameTest implements FabricClientGameTest {
 
     /** Fresh ground, a power at max level, some husks, use one ability, then take screenshots at the given delays. */
     private static float shotPitch = 8;
+    private static String beforeUse = null;
 
     private static void showcase(ClientGameTestContext ctx, TestSingleplayerContext sp, int x, String power, int slot,
                                  Perspective view, int husks, String name, int... shots) {
@@ -86,6 +87,7 @@ public class PowerFxGameTest implements FabricClientGameTest {
         if (husks > 0) husks(sp, husks, 12);
         view(ctx, view);
         ctx.waitTicks(4);
+        if (beforeUse != null) sp.getServer().runCommand(beforeUse);
         use(sp, slot);
         int waited = 0;
         for (int i = 0; i < shots.length; i++) {
@@ -134,7 +136,22 @@ public class PowerFxGameTest implements FabricClientGameTest {
             showcase(ctx, sp, x += 160, "ascendant", 2, Perspective.THIRD_PERSON_BACK, 4, "a3_aegis", 15);
             showcase(ctx, sp, x += 160, "ascendant", 3, Perspective.FIRST_PERSON, 5, "a4_seraphs_wrath", 30, 60);
             shotPitch = 3;
+            sp.getServer().runCommand("clear @a");
+            beforeUse = "execute as @a at @s run fill ~-2 ~-3 ~27 ~2 ~-1 ~29 minecraft:diamond_ore";
             showcase(ctx, sp, x += 160, "ascendant", 4, Perspective.FIRST_PERSON, 3, "a5_rapture", 30, 56, 100);
+            beforeUse = null;
+            sp.getServer().runOnServer(server -> {
+                ServerPlayerEntity p = player(server);
+                int diamonds = 0;
+                for (int i = 0; i < p.getInventory().size(); i++) {
+                    net.minecraft.item.ItemStack st = p.getInventory().getStack(i);
+                    if (st.isOf(net.minecraft.item.Items.DIAMOND)) diamonds += st.getCount();
+                }
+                int onGround = 0;
+                for (net.minecraft.entity.ItemEntity it : ((ServerWorld) p.getEntityWorld()).getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
+                        p.getBoundingBox().expand(6), e -> e.getStack().isOf(net.minecraft.item.Items.DIAMOND))) onGround += it.getStack().getCount();
+                System.out.println("RAPTURE_TEST diamonds_in_inventory=" + diamonds + " diamonds_at_feet=" + onGround);
+            });
             shotPitch = 8;
             showcase(ctx, sp, x += 160, "blacksun", 0, Perspective.FIRST_PERSON, 4, "02_eclipse_beam", 15);
             showcase(ctx, sp, x += 160, "blacksun", 3, Perspective.FIRST_PERSON, 5, "03_black_sun_collapse", 40, 70);

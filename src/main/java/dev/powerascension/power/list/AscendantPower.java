@@ -15,7 +15,16 @@ import dev.powerascension.util.World2;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -72,7 +81,8 @@ final class AscendantPower {
                         1200, AscendantPower::seraphsWrath)
                 .fifth("Rapture",
                         "The sky splits open above where you aim. After a warning, a gigantic pillar of light slams down and erases "
-                                + "everything in a huge area: blocks, trees, hills and monsters, leaving a giant smoking crater.",
+                                + "everything in a huge area: blocks, trees, hills and monsters, leaving a giant smoking crater. "
+                                + "Ores it erases are mined with Fortune VIII and teleported to you.",
                         1800, AscendantPower::rapture);
     }
 
@@ -545,17 +555,31 @@ final class AscendantPower {
 
         // 3) the light erases the world, ring by ring
         int[] next = {0};
+        int[] oresFound = {0};
         BlockState air = Blocks.AIR.getDefaultState();
+        ItemStack fortunePick = fortunePickaxe(c);
         Scheduler.later(c.p(), warn, () -> Scheduler.repeat(c.p(), carve + 1, age -> {
             if (age < 1) return;
             int stopAt = (int) Math.round(blocks.size() * Math.min(1.0, age / (double) carve));
             int debris = 0;
             int ix = 0;
+            int streaks = 0;
+            List<ItemStack> loot = new ArrayList<>();
             while (next[0] < stopAt) {
                 BlockPos bp = blocks.get(next[0]++);
                 BlockState st = c.w().getBlockState(bp);
                 if (st.isAir()) continue;
                 if (World2.protectedBlock(c, bp, st, 1000f) && st.getFluidState().isEmpty()) continue;
+                // ores are "mined" with a Fortune VIII pickaxe and their drops + XP go to you
+                if (isOre(st)) {
+                    oresFound[0]++;
+                    for (ItemStack drop : Block.getDroppedStacks(st, c.w(), bp, null, c.p(), fortunePick)) addMerged(loot, drop);
+                    st.onStacksDropped(c.w(), c.p().getBlockPos(), fortunePick, true);
+                    if (streaks++ < 8) {
+                        Fx.line(c.w(), Fx.dust(GOLD, 1.1f), Vec3d.ofCenter(bp), c.p().getEntityPos().add(0, 1, 0), 1.2, 1, 0.05);
+                        MythicPowers.flash(c, Vec3d.ofCenter(bp), Vfx.Sprite.FLARE, GOLD, 2.5f, 1, 1, 6);
+                    }
+                }
                 if (debris < 6 && Fx.random().nextInt(40) == 0 && st.isOpaque()) {
                     debris++;
                     flyingChunk(c, Vec3d.ofCenter(bp), st, at);
@@ -566,6 +590,21 @@ final class AscendantPower {
                     Fx.p(c.w(), ParticleTypes.END_ROD, v, 2, 0.5, 0.08);
                     Fx.p(c.w(), Fx.dust(GOLD, 1.6f), v, 2, 0.5, 0.0);
                 }
+            }
+            if (!loot.isEmpty()) {
+                Vec3d feet = c.p().getEntityPos();
+                for (ItemStack stack : loot) {
+                    ItemEntity item = new ItemEntity(c.w(), feet.x, feet.y + 0.3, feet.z, stack);
+                    item.setVelocity(Vec3d.ZERO);
+                    item.setPickupDelay(5);
+                    c.w().spawnEntity(item);
+                }
+                Fx.p(c.w(), ParticleTypes.HAPPY_VILLAGER, feet.add(0, 0.3, 0), 6, 0.6, 0.0);
+                Fx.sound(c.w(), feet, SoundEvents.ENTITY_ITEM_PICKUP, 0.6f, 1.2f);
+            }
+            if (age == carve && oresFound[0] > 0) {
+                c.p().sendMessage(Text.literal("Rapture gathered " + oresFound[0] + " ores (Fortune VIII)").withColor(GOLD), true);
+                Fx.sound(c.w(), c.p().getEntityPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, 1f, 1.4f);
             }
             double rNow = radius * Math.min(1.0, age / (double) carve);
             if (age % 3 == 0) {
@@ -589,6 +628,38 @@ final class AscendantPower {
             Fx.sound(c.w(), at, ModSounds.HOLY_CHOIR, 3f, 1.5f);
         });
         return true;
+    }
+
+    /** Every ore: vanilla, deepslate, nether, ancient debris and modded ores in the c:ores tag. */
+    private static boolean isOre(BlockState st) {
+        if (st.isIn(ConventionalBlockTags.ORES)) return true;
+        String path = Registries.BLOCK.getId(st.getBlock()).getPath();
+        return path.endsWith("_ore") || path.equals("ancient_debris");
+    }
+
+    /** An invisible netherite pickaxe with Fortune VIII, used to roll the ore drops. */
+    private static ItemStack fortunePickaxe(Ctx c) {
+        ItemStack pick = new ItemStack(Items.NETHERITE_PICKAXE);
+        try {
+            RegistryEntry<Enchantment> fortune = c.w().getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+            pick.addEnchantment(fortune, 8);
+        } catch (Throwable ignored) {
+        }
+        return pick;
+    }
+
+    /** Stacks the same items together so a big crater doesn't spawn thousands of item entities. */
+    private static void addMerged(List<ItemStack> into, ItemStack drop) {
+        if (drop.isEmpty()) return;
+        for (ItemStack s : into) {
+            if (ItemStack.areItemsAndComponentsEqual(s, drop) && s.getCount() < s.getMaxCount()) {
+                int move = Math.min(drop.getCount(), s.getMaxCount() - s.getCount());
+                s.increment(move);
+                drop.decrement(move);
+                if (drop.isEmpty()) return;
+            }
+        }
+        into.add(drop.copy());
     }
 
     private static int i2c(int delay) {
