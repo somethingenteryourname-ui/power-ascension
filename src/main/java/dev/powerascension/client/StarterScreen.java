@@ -32,6 +32,13 @@ public class StarterScreen extends Screen {
                     .append(Text.literal(unlock + "\n").withColor(0xFFD54F))
                     .append(Text.literal(p.descs[s] + " (" + p.cooldowns[s] / 20 + "s)\n").withColor(0xAAAAAA));
         }
+        dev.powerascension.power.PowerTraits.Traits tr = dev.powerascension.power.PowerTraits.of(p);
+        t.append(Text.literal("\nPassive - " + tr.passive().name() + ": ").withColor(0x55FFFF))
+                .append(Text.literal(tr.passive().desc() + "\n").withColor(0xAAAAAA));
+        t.append(Text.literal("Element: " + tr.element().label).withColor(tr.element().color));
+        if (tr.affinity() != dev.powerascension.power.PowerTraits.Affinity.NONE) {
+            t.append(Text.literal("  |  Empowered " + tr.affinity().label).withColor(0x55FFFF));
+        }
         return t;
     }
 

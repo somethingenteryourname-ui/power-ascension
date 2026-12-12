@@ -5,10 +5,14 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BlockDisplayInvoker",
+    "CreeperAccessor",
     "DisplayEntityInvoker",
     "ItemDisplayInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "CameraMixin"
+  ]
 }

@@ -37,6 +37,37 @@ public final class Powers {
         NewPowers.register();
         NewMythics.register();
         ExtraAbilities.register();
+        aims();
+    }
+
+    private static void aim(String id, int slot, double radius) {
+        Power p = ALL.get(id);
+        if (p != null) p.aim(slot, radius);
+    }
+
+    /** Target previews (the ring you see while charging an ability that lands where you aim). */
+    private static void aims() {
+        aim("spark", 0, 2.5);
+        aim("verdant", 2, 5);
+        aim("gale", 3, 6);
+        aim("tide", 3, 8);
+        aim("venom", 1, 6);
+        aim("tempest", 0, 3);
+        aim("inferno", 3, 9);
+        aim("excavator", 3, 5);
+        aim("void", 0, 8);
+        aim("void", 3, 10);
+        aim("solar", 2, 6);
+        aim("supernova", 3, 14);
+        aim("cataclysm", 0, 16);
+        aim("cataclysm", 2, 8);
+        aim("blacksun", 3, 16);
+        aim("leviathan", 1, 10);
+        aim("nebula", 0, 10);
+        aim("nebula", 1, 8);
+        aim("genesis", 2, 6);
+        aim("genesis", 3, 6);
+        aim("ascendant", 4, 14);
     }
 
     public static Power add(Power power) {

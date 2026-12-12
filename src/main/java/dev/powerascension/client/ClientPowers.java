@@ -17,6 +17,12 @@ public final class ClientPowers {
         public int masteryXp;
         public final int[] rem = new int[Power.SLOTS];
         public final int[] total = new int[Power.SLOTS];
+        /** Skill points spent: Might, Reach, Focus. */
+        public final int[] skills = new int[3];
+
+        public int skillPointsLeft() {
+            return Math.max(0, mastery() - skills[0] - skills[1] - skills[2]);
+        }
 
         public int mastery() {
             return Mastery.level(masteryXp);
@@ -48,6 +54,10 @@ public final class ClientPowers {
                     for (int s = 0; s < Power.SLOTS; s++) {
                         e.rem[s] = Integer.parseInt(f[3 + s * 2]);
                         e.total[s] = Math.max(Integer.parseInt(f[4 + s * 2]), e.rem[s]);
+                    }
+                    int base = 3 + Power.SLOTS * 2;
+                    if (f.length >= base + 3) {
+                        for (int b = 0; b < 3; b++) e.skills[b] = Integer.parseInt(f[base + b]);
                     }
                     OWNED.put(f[0], e);
                 } catch (NumberFormatException ignored) {

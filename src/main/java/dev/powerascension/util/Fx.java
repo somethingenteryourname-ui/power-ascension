@@ -66,7 +66,19 @@ public final class Fx {
      * Spawns a cloud. When a player's head is inside or near the cloud, the particles are placed
      * one by one so the ones that would land right in front of the camera (huge blobs) are skipped.
      */
+    /** Fewer particles when the Particles setting is lowered. Returns the new count (0 = skip). */
+    private static int density(int count) {
+        double d = dev.powerascension.Config.get().particleDensity;
+        if (d >= 0.999) return count;
+        double scaled = count * d;
+        int n = (int) scaled;
+        if (RANDOM.nextDouble() < scaled - n) n++;
+        return n;
+    }
+
     private static void cloud(ServerWorld w, ParticleEffect e, Vec3d at, int count, double dx, double dy, double dz, double speed) {
+        count = density(count);
+        if (count <= 0) return;
         double reach = Math.max(dx, Math.max(dy, dz)) * 2.2 + EYE_CLEAR;
         if (!nearEyes(w, at, reach)) {
             w.spawnParticles(e, true, false, at.x, at.y, at.z, count, dx, dy, dz, speed);
@@ -92,7 +104,7 @@ public final class Fx {
 
     /** One particle with an exact velocity (direction * speed). */
     public static void vel(ServerWorld w, ParticleEffect e, Vec3d at, Vec3d dir, double speed) {
-        if (nearEyes(w, at, EYE_CLEAR)) return;
+        if (density(1) == 0 || nearEyes(w, at, EYE_CLEAR)) return;
         w.spawnParticles(e, true, false, at.x, at.y, at.z, 0, dir.x, dir.y, dir.z, speed);
     }
 
@@ -222,9 +234,17 @@ public final class Fx {
 
     public static void sound(ServerWorld w, Vec3d at, SoundEvent s, float volume, float pitch) {
         w.playSound((Entity) null, at.x, at.y, at.z, s, SoundCategory.PLAYERS, volume, pitch);
+        // big booms shake the camera of everyone nearby
+        if (s == dev.powerascension.sound.ModSounds.SUPERNOVA_BLAST || s == dev.powerascension.sound.ModSounds.METEOR_IMPACT
+                || s == dev.powerascension.sound.ModSounds.EARTH_REND) {
+            dev.powerascension.net.Net.shake(w, at, Math.min(4f, 0.8f + volume * 0.6f), 40 + volume * 12);
+        }
     }
 
     public static void sound(ServerWorld w, Vec3d at, RegistryEntry<SoundEvent> s, float volume, float pitch) {
         w.playSound((Entity) null, at.x, at.y, at.z, s, SoundCategory.PLAYERS, volume, pitch);
+        if (volume >= 2f && s == net.minecraft.sound.SoundEvents.ENTITY_GENERIC_EXPLODE) {
+            dev.powerascension.net.Net.shake(w, at, Math.min(2.5f, volume * 0.5f), 30);
+        }
     }
 }

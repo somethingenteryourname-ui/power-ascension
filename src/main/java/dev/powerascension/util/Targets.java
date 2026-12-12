@@ -110,6 +110,14 @@ public final class Targets {
         if (!e.isAlive()) return;
         e.timeUntilRegen = 0;
         e.damage(c.w(), c.w().getDamageSources().playerAttack(c.p()), amount);
+        // Executioner (skill tree): finish off normal monsters that are almost dead
+        if (e.isAlive() && c.perks().execute() && e.getMaxHealth() < 100 && e.getHealth() < e.getMaxHealth() * 0.15f) {
+            e.timeUntilRegen = 0;
+            e.damage(c.w(), c.w().getDamageSources().playerAttack(c.p()), e.getHealth() + 50);
+            Fx.p(c.w(), net.minecraft.particle.ParticleTypes.DAMAGE_INDICATOR, e.getEntityPos().add(0, 1, 0), 8, 0.3, 0.1);
+        }
+        dev.powerascension.power.Combos.onHit(c, e, amount);
+        dev.powerascension.power.WorldReactions.onHit(c, e);
         if (!e.isAlive()) dev.powerascension.power.PowerManager.onPowerKill(c, e);
     }
 

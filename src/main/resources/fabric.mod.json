@@ -3,7 +3,7 @@
   "id": "powerascension",
   "version": "${version}",
   "name": "Power Ascension",
-  "description": "Pick a starter superpower, then craft stronger powers and upgrades. Every power has two abilities with big, colorful animations.",
+  "description": "Pick a starter superpower, then craft stronger powers and upgrades. 48 powers with big, colorful animations, Mastery, skill trees, combos, passives, a boss, temples and more.",
   "authors": [
     "Vorinity_"
   ],
@@ -19,6 +19,9 @@
     ],
     "fabric-client-gametest": [
       "dev.powerascension.client.test.PowerFxGameTest"
+    ],
+    "modmenu": [
+      "dev.powerascension.compat.ModMenuIntegration"
     ]
   },
   "depends": {
@@ -29,5 +32,8 @@
   },
   "mixins": [
     "powerascension.mixins.json"
-  ]
+  ],
+  "suggests": {
+    "modmenu": "*"
+  }
 }

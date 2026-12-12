@@ -68,8 +68,22 @@ public class PowerMenuScreen extends Screen {
                 this.addDrawableChild(b);
             }
         }
+        Power sel = ClientPowers.selectedPower();
+        ButtonWidget skills = ButtonWidget.builder(Text.literal(sel == null ? "Skill Tree" : "Skill Tree: " + sel.name), btn -> {
+                    Power s2 = ClientPowers.selectedPower();
+                    if (s2 != null && this.client != null) this.client.setScreen(new SkillTreeScreen(this, s2.id));
+                })
+                .dimensions(this.width / 2 - 165, this.height - 28, 130, 20)
+                .tooltip(Tooltip.of(Text.literal("Spend Mastery skill points on Might, Reach and Focus for your selected power.")))
+                .build();
+        skills.active = sel != null;
+        this.addDrawableChild(skills);
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Done"), btn -> this.close())
-                .dimensions(this.width / 2 - 50, this.height - 28, 100, 20).build());
+                .dimensions(this.width / 2 - 30, this.height - 28, 60, 20).build());
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("Settings"), btn -> {
+                    if (this.client != null) this.client.setScreen(new ConfigScreen(this));
+                })
+                .dimensions(this.width / 2 + 35, this.height - 28, 130, 20).build());
     }
 
     @Override

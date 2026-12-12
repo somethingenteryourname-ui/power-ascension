@@ -151,7 +151,7 @@ public final class AscendantPower {
         DisplayEntity haloGlow = Vfx.glow(c.w(), c.pos(), Vfx.Sprite.FLARE, GOLD, 0.01f, life);
         DisplayEntity backGlow = Vfx.glow(c.w(), c.pos(), Vfx.Sprite.FLARE, LIGHT, 0.01f, life);
         for (DisplayEntity d : new DisplayEntity[]{halo, halo2, haloGlow, backGlow}) follow(d);
-        Wings wings = new Wings(c, 2, 0xFFF3C8, 2.9f, life);
+        Wings wings = new Wings(c, c.mastery() >= 40 ? 3 : 2, wingColor(c, 0xFFF3C8), 2.9f, life);
 
         Scheduler.run(c.p(), age -> {
             boolean active = PowerManager.isFlying(c.p()) && age < dur;
@@ -494,7 +494,7 @@ public final class AscendantPower {
         Fx.sound(c.w(), c.pos(), ModSounds.POWER_CHARGE, 3f, 0.8f);
         Fx.sound(c.w(), c.pos(), ModSounds.HOLY_CHOIR, 4f, 1.0f);
         MythicPowers.pillar(c, c.pos(), GOLD, 7f, 120f, 6, 6, 14);
-        Wings wings = new Wings(c, 3, 0xFFD56B, 3.1f, dur + 20);
+        Wings wings = new Wings(c, 3, wingColor(c, 0xFFD56B), 3.1f + (c.mastery() >= 50 ? 0.6f : 0f), dur + 20);
         DisplayEntity charge = Vfx.glow(c.w(), c.chest(), Vfx.Sprite.FLARE, WHITE, 0.2f, dur + 20);
         follow(charge);
         Vfx.pulse(c.p(), charge, 6f, 14, 2, 6);
@@ -878,6 +878,15 @@ public final class AscendantPower {
             }
         }
         while (!drop.isEmpty()) into.add(drop.split(drop.getMaxCount()));
+    }
+
+    /** Mastery wing styles: brighter at Master (30), white-gold at Grandmaster (40), celestial at Transcendent (50). */
+    private static int wingColor(Ctx c, int base) {
+        int m = c.mastery();
+        if (m >= 50) return 0xB8F0FF;
+        if (m >= 40) return 0xFFFFFF;
+        if (m >= 30) return 0xFFF8E0;
+        return base;
     }
 
     private static int i2c(int delay) {

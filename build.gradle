@@ -11,6 +11,11 @@ base {
 
 repositories {
     // Fabric's maven is added automatically by Loom.
+    maven {
+        name = "TerraformersMC"
+        url = "https://maven.terraformersmc.com/releases/"
+        content { includeGroup "com.terraformersmc" }
+    }
 }
 
 dependencies {
@@ -20,6 +25,9 @@ dependencies {
 
     // Fabric API: networking, attachments, HUD, key bindings, events.
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Mod Menu: only to compile the optional settings button integration (not required to play).
+    modCompileOnly("com.terraformersmc:modmenu:17.0.0") { transitive = false }
 
 }
 

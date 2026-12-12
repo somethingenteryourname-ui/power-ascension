@@ -91,6 +91,16 @@ public final class PowerManager {
     // ------------------------------------------------------------------ using abilities
 
     public static void use(ServerPlayerEntity p, int slot) {
+        use(p, slot, 0);
+    }
+
+    /** Full cooldown for an ability, with level, Mastery, skill tree and settings. */
+    public static int cooldownFor(Power power, int slot, int level, int mastery, int[] skills) {
+        double cd = power.cooldown(slot, level, mastery) * Skills.cooldownMul(skills) * dev.powerascension.Config.get().cooldownMultiplier;
+        return Math.max(10, (int) Math.round(cd));
+    }
+
+    public static void use(ServerPlayerEntity p, int slot, int chargeTicks) {
         if (p.isSpectator() || !p.isAlive() || slot < 0 || slot >= Power.SLOTS) return;
         PowerData d = PowerData.get(p);
         Power power = Powers.get(d.selected());
@@ -114,7 +124,14 @@ public final class PowerManager {
             return;
         }
         int mastery = d.masteryLevel(power.id);
-        Ctx c = new Ctx(p, (ServerWorld) p.getEntityWorld(), level, power, mastery);
+        int[] skills = d.skillPoints(power.id);
+        double charge = chargeTicks >= 8 ? Math.min(1.0, chargeTicks / 40.0) : 0.0;
+        boolean empowered = PowerTraits.of(power).affinity().active(p);
+        boolean critical = Skills.perk(skills, Skills.MIGHT, 0) && Fx.random().nextFloat() < 0.15f;
+        double dmgMul = Skills.damageMul(skills) * (empowered ? 1.3 : 1.0) * (1.0 + 0.75 * charge) * (critical ? 2.0 : 1.0);
+        double rangeMul = Skills.rangeMul(skills) * (empowered ? 1.15 : 1.0) * (1.0 + 0.35 * charge);
+        Ctx.Perks perks = new Ctx.Perks(charge, dmgMul, rangeMul, Skills.durationMul(skills), critical, Skills.perk(skills, Skills.MIGHT, 1));
+        Ctx c = new Ctx(p, (ServerWorld) p.getEntityWorld(), level, power, mastery, perks);
         boolean used;
         pendingEffectTicks = 0;
         try {
@@ -124,15 +141,73 @@ public final class PowerManager {
             used = false;
         }
         if (used) {
-            int cooldown = power.cooldown(slot, level, mastery);
+            int cooldown = (int) Math.round(cooldownFor(power, slot, level, mastery, skills) * (1.0 + 0.25 * charge));
+            boolean secondWind = Skills.perk(skills, Skills.FOCUS, 0) && Fx.random().nextFloat() < 0.12f;
+            if (secondWind) cooldown = 20;
             if (pendingEffectTicks > 0) cooldown = Math.max(cooldown, pendingEffectTicks + EFFECT_GAP_TICKS);
             pendingEffectTicks = 0;
             cd(p).put(key, NO_COOLDOWN.contains(p.getUuid()) ? now : now + cooldown);
-            p.sendMessage(Text.literal("\u2726 " + abilityName + " \u2726").withColor(power.color), true);
+            if (Skills.perk(skills, Skills.FOCUS, 1)) {
+                for (int s = 0; s < Power.SLOTS; s++) {
+                    if (s == slot) continue;
+                    String k = power.id + "#" + s;
+                    Long r = cd(p).get(k);
+                    if (r != null && r > now) cd(p).put(k, Math.max(now, r - 40));
+                }
+            }
+            // what happened, above the hotbar
+            net.minecraft.text.MutableText msg = Text.literal("\u2726 " + abilityName + " \u2726").withColor(power.color);
+            if (charge > 0) msg.append(Text.literal("  Charged " + Math.round(charge * 100) + "%").withColor(0xFFD54F));
+            if (critical) msg.append(Text.literal("  CRITICAL!").withColor(0xFF5555).formatted(Formatting.BOLD));
+            if (empowered) msg.append(Text.literal("  Empowered").withColor(0x55FFFF));
+            if (secondWind) msg.append(Text.literal("  Second Wind!").withColor(0x7CFF7C));
+            p.sendMessage(msg, true);
+            if (charge >= 0.5) chargeRelease(c, charge);
+            WorldReactions.around(c, c.pos(), 4);
+            ModAdvancements.grant(p, "first_power");
+            if (slot == 3) ModAdvancements.grant(p, "ultimate");
+            if (charge >= 1.0) ModAdvancements.grant(p, "full_charge");
+            if (critical) ModAdvancements.grant(p, "critical");
             // Mastery XP: about 1 XP per second of the ability's base cooldown
             addMastery(p, power, Math.max(5, power.cooldowns[slot] / 20));
             sync(p);
         }
+    }
+
+    /** A burst of the power's color when a charged ability is let go. */
+    private static void chargeRelease(Ctx c, double charge) {
+        ServerWorld w = c.w();
+        Vec3d at = c.chest();
+        Fx.ringOut(w, Fx.dust(c.power().color, 1.6f), c.pos().add(0, 0.2, 0), 0.5, (int) (24 + 40 * charge), 0.35 + 0.4 * charge);
+        Fx.sphereVel(w, ParticleTypes.END_ROD, at, 0.4, (int) (20 + 40 * charge), 0.3 * charge);
+        Fx.sound(w, at, SoundEvents.ENTITY_ILLUSIONER_CAST_SPELL, 1.2f, 0.6f + (float) charge * 0.4f);
+        if (charge >= 1.0) dev.powerascension.net.Net.shake(w, at, 1.2f, 16);
+    }
+
+    /** Skill tree: spend (+1) or refund (-1) a point, or reset all (branch -1). */
+    public static void spendSkill(ServerPlayerEntity p, String powerId, int branch, int delta) {
+        PowerData d = PowerData.get(p);
+        if (!d.has(powerId)) return;
+        int[] pts = d.skillPoints(powerId);
+        if (branch < 0) {
+            pts = new int[3];
+        } else {
+            if (branch > 2) return;
+            if (delta > 0) {
+                if (Skills.available(d, powerId) <= 0 || pts[branch] >= Skills.BRANCH_MAX) return;
+                pts[branch]++;
+                if (pts[branch] == Skills.PERK_AT[0] || pts[branch] == Skills.PERK_AT[1]) {
+                    ServerWorld w = (ServerWorld) p.getEntityWorld();
+                    Fx.sound(w, p.getEntityPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.4f);
+                    ModAdvancements.grant(p, "skill_perk");
+                }
+            } else {
+                if (pts[branch] <= 0) return;
+                pts[branch]--;
+            }
+        }
+        PowerData.set(p, d.withSkills(powerId, pts));
+        sync(p);
     }
 
     // ------------------------------------------------------------------ mastery
@@ -147,6 +222,8 @@ public final class PowerManager {
         PowerData.set(p, next);
         int after = next.masteryLevel(power.id);
         if (after > before) {
+            if (after >= 30) ModAdvancements.grant(p, "mastery_master");
+            if (after >= Mastery.MAX) ModAdvancements.grant(p, "mastery_max");
             ServerWorld w = (ServerWorld) p.getEntityWorld();
             Vec3d at = p.getEntityPos();
             int col = Mastery.titleColor(after);
@@ -195,6 +272,7 @@ public final class PowerManager {
         if (d.starterChosen() || power == null || power.tier != Tier.STARTER) return;
         PowerData.set(p, d.withLevel(id, Math.max(1, d.level(id))).withSelected(id).withStarterChosen());
         celebrate(p, power, "Your power awakens: ");
+        ModAdvancements.grant(p, "root");
         sync(p);
     }
 
@@ -210,6 +288,9 @@ public final class PowerManager {
         PowerData next = d.withLevel(id, 1).withSelected(id);
         if (power.tier == Tier.STARTER) next = next.withStarterChosen();
         PowerData.set(p, next);
+        if (power.tier == Tier.LEGENDARY) ModAdvancements.grant(p, "legendary");
+        if (power.tier == Tier.MYTHIC) ModAdvancements.grant(p, "mythic");
+        if (next.levels().size() >= 10) ModAdvancements.grant(p, "collector");
         celebrate(p, power, "New power absorbed: ");
         sync(p);
         return true;
@@ -234,6 +315,7 @@ public final class PowerManager {
             return false;
         }
         PowerData.set(p, d.withLevel(power.id, level + 1));
+        if (level + 1 >= Powers.MAX_LEVEL) ModAdvancements.grant(p, "max_level");
         ServerWorld w = (ServerWorld) p.getEntityWorld();
         Vec3d pos = p.getEntityPos();
         Scheduler.repeat(p, 30, age -> {
@@ -298,10 +380,12 @@ public final class PowerManager {
             if (!first) sb.append(';');
             first = false;
             sb.append(power.id).append(':').append(lvl).append(':').append(d.masteryXp(power.id));
+            int[] skills = d.skillPoints(power.id);
             for (int slot = 0; slot < Power.SLOTS; slot++) {
                 long rem = Math.max(0, cds.getOrDefault(power.id + "#" + slot, 0L) - now);
-                sb.append(':').append(rem).append(':').append(power.cooldown(slot, lvl, mastery));
+                sb.append(':').append(rem).append(':').append(cooldownFor(power, slot, lvl, mastery, skills));
             }
+            sb.append(':').append(skills[0]).append(':').append(skills[1]).append(':').append(skills[2]);
         }
         if (ServerPlayNetworking.canSend(p, SyncS2C.ID)) {
             ServerPlayNetworking.send(p, new SyncS2C(sb.toString()));
@@ -458,6 +542,7 @@ public final class PowerManager {
 
     public static void tick(MinecraftServer server) {
         now = server.getTicks();
+        Passives.tick(server, now);
 
         // "the more you have it": the selected power slowly gains Mastery, and Chronos records history for Rewind
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {

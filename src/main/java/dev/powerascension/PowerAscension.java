@@ -5,6 +5,7 @@ import dev.powerascension.fx.Vfx;
 import dev.powerascension.item.ModItems;
 import dev.powerascension.sound.ModSounds;
 import dev.powerascension.net.Net;
+import dev.powerascension.power.Passives;
 import dev.powerascension.power.PowerData;
 import dev.powerascension.power.PowerManager;
 import dev.powerascension.power.Powers;
@@ -34,6 +35,7 @@ public final class PowerAscension implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Config.load();
         Powers.init();
         PowerData.init();
         ModItems.init();
@@ -60,10 +62,17 @@ public final class PowerAscension implements ModInitializer {
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
                 PowerManager.sync(newPlayer));
 
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-                !(entity instanceof ServerPlayerEntity player && PowerManager.isBlastImmune(player)
-                        && (source.isIn(DamageTypeTags.IS_EXPLOSION) || source.isIn(DamageTypeTags.IS_FIRE)
-                        || source.isIn(DamageTypeTags.IS_LIGHTNING))));
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            if (!(entity instanceof ServerPlayerEntity player)) return true;
+            if (PowerManager.isBlastImmune(player) && (source.isIn(DamageTypeTags.IS_EXPLOSION) || source.isIn(DamageTypeTags.IS_FIRE)
+                    || source.isIn(DamageTypeTags.IS_LIGHTNING))) return false;
+            return Passives.allowDamage(player, source);
+        });
+
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) ->
+                Passives.afterDamage(entity, source, damage));
+
+        ServerLivingEntityEvents.AFTER_DEATH.register(Passives::afterDeath);
 
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity player) {

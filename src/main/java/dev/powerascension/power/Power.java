@@ -20,6 +20,11 @@ public final class Power {
     public final String[] descs = {"", "", "", "", ""};
     public final int[] cooldowns = {20, 20, 20, 20, 20};
     public final Ability[] abilities = {c -> false, c -> false, c -> false, c -> false, c -> false};
+    /**
+     * Target preview while charging: radius of the area where the ability lands (at the spot you aim at),
+     * negative = an area around you, 0 = no preview.
+     */
+    public final double[] aim = new double[SLOTS];
 
     public Power(String id, String name, int color, Tier tier, String blurb) {
         this.id = id;
@@ -58,6 +63,12 @@ public final class Power {
     /** A rare fifth ability, unlocks at max power level (5). */
     public Power fifth(String name, String desc, int cooldownTicks, Ability ability) {
         return ability(4, name, desc, cooldownTicks, ability);
+    }
+
+    /** Show a target preview of this radius while charging (negative = around you). */
+    public Power aim(int slot, double radius) {
+        aim[slot] = radius;
+        return this;
     }
 
     public boolean has(int slot) {

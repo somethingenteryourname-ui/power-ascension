@@ -40,7 +40,9 @@ public final class PowerHud {
 
         int rows = 0;
         for (int s = 0; s < Power.SLOTS; s++) if (power.has(s)) rows++;
-        int x = 4, w = 200, h = 34 + rows * 12;
+        dev.powerascension.power.PowerTraits.Traits traits = dev.powerascension.power.PowerTraits.of(power);
+        boolean empowered = traits.affinity().active(mc.player);
+        int x = 4, w = 200, h = 34 + rows * 12 + 12;
         // left side, a bit below the middle: clear of the chat box and the hotbar
         int y = Math.max(4, Math.min(sh - h - 4, sh / 2 - h / 2 + 10));
         int col = opaque(power.color);
@@ -72,6 +74,28 @@ public final class PowerHud {
             drawAbility(ctx, tr, x + 6, ry, w - 12, key, power.names[s], e.rem[s], e.total[s], col,
                     Power.unlocked(s, e.level) ? 0 : Power.UNLOCK_LEVEL[s]);
             ry += 12;
+        }
+        // passive, empowered and unspent skill points
+        String passive = "Passive: " + traits.passive().name();
+        ctx.drawText(tr, Text.literal(passive), x + 6, ry + 1, 0xFFB0B0B0, true);
+        if (empowered) {
+            String emp = "\u2600 Empowered";
+            ctx.drawText(tr, Text.literal(emp), x + w - 6 - tr.getWidth(emp), ry + 1, 0xFF55FFFF, true);
+        } else if (e.skillPointsLeft() > 0) {
+            String sp = "\u2605 " + e.skillPointsLeft() + " skill pts";
+            ctx.drawText(tr, Text.literal(sp), x + w - 6 - tr.getWidth(sp), ry + 1, 0xFFFFD54F, true);
+        }
+
+        // charge bar under the crosshair while holding an ability key
+        int slot = PowerAscensionClient.chargingSlot;
+        if (slot >= 0 && power.has(slot)) {
+            int sw = ctx.getScaledWindowWidth();
+            float f = Math.min(1f, PowerAscensionClient.chargingTicks / (float) PowerAscensionClient.FULL_CHARGE);
+            int bw = 80, bx = sw / 2 - bw / 2, by = sh / 2 + 14;
+            ctx.fill(bx - 1, by - 1, bx + bw + 1, by + 6, 0xAA000000);
+            ctx.fill(bx, by, bx + Math.round(bw * f), by + 5, f >= 1f ? 0xFFFFFFFF : col);
+            String label = power.names[slot] + (f >= 1f ? "  MAX!" : "  " + Math.round(f * 100) + "%");
+            ctx.drawCenteredTextWithShadow(tr, Text.literal(label), sw / 2, by + 8, f >= 1f ? 0xFFFFD54F : 0xFFFFFFFF);
         }
     }
 
