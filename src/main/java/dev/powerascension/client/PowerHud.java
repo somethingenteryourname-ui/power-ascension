@@ -90,12 +90,12 @@ public final class PowerHud {
         int slot = PowerAscensionClient.chargingSlot;
         if (slot >= 0 && power.has(slot)) {
             int sw = ctx.getScaledWindowWidth();
-            float f = Math.min(1f, PowerAscensionClient.chargingTicks / (float) PowerAscensionClient.FULL_CHARGE);
-            int bw = 80, bx = sw / 2 - bw / 2, by = sh / 2 + 14;
-            ctx.fill(bx - 1, by - 1, bx + bw + 1, by + 6, 0xAA000000);
-            ctx.fill(bx, by, bx + Math.round(bw * f), by + 5, f >= 1f ? 0xFFFFFFFF : col);
-            String label = power.names[slot] + (f >= 1f ? "  MAX!" : "  " + Math.round(f * 100) + "%");
-            ctx.drawCenteredTextWithShadow(tr, Text.literal(label), sw / 2, by + 8, f >= 1f ? 0xFFFFD54F : 0xFFFFFFFF);
+            float cf = Math.min(1f, PowerAscensionClient.chargingTicks / (float) PowerAscensionClient.FULL_CHARGE);
+            int cbw = 80, cbx = sw / 2 - cbw / 2, cby = sh / 2 + 14;
+            ctx.fill(cbx - 1, cby - 1, cbx + cbw + 1, cby + 6, 0xAA000000);
+            ctx.fill(cbx, cby, cbx + Math.round(cbw * cf), cby + 5, cf >= 1f ? 0xFFFFFFFF : col);
+            String label = power.names[slot] + (cf >= 1f ? "  MAX!" : "  " + Math.round(cf * 100) + "%");
+            ctx.drawCenteredTextWithShadow(tr, Text.literal(label), sw / 2, cby + 8, cf >= 1f ? 0xFFFFD54F : 0xFFFFFFFF);
         }
     }
 
