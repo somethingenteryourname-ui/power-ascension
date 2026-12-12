@@ -55,7 +55,7 @@ import java.util.List;
  * Divine Aegis (a holy shield bubble), Seraph's Wrath (a colossal aimed beam of holy light)
  * and Rapture (a pillar from the heavens that erases a huge crater out of the world).
  */
-final class AscendantPower {
+public final class AscendantPower {
 
     static final int LIGHT = 0xFFE9A0;
     static final int GOLD = 0xFFC83A;
@@ -652,7 +652,16 @@ final class AscendantPower {
      * Logs: x Fortune VIII multiplier. Leaves: only apples, with Fortune VIII odds, x multiplier.
      * Amethyst clusters: Fortune VIII shards. Amethyst blocks: 4 shards x multiplier.
      */
+    /** What the last Rapture harvested, by block id (used by the automated test). */
+    public static final java.util.Map<String, Integer> LAST_HARVEST = new java.util.TreeMap<>();
+
     private static boolean harvest(Ctx c, BlockState st, BlockPos bp, ItemStack pick, List<ItemStack> loot, int[] nuggets) {
+        boolean got = harvestInner(c, st, bp, pick, loot, nuggets);
+        if (got || st.isIn(BlockTags.LOGS)) LAST_HARVEST.merge(Registries.BLOCK.getId(st.getBlock()).getPath() + (got ? "" : "(nothing)"), 1, Integer::sum);
+        return got;
+    }
+
+    private static boolean harvestInner(Ctx c, BlockState st, BlockPos bp, ItemStack pick, List<ItemStack> loot, int[] nuggets) {
         if (isOre(st)) {
             for (ItemStack drop : Block.getDroppedStacks(st, c.w(), bp, null, c.p(), pick)) {
                 if (drop.isOf(Items.GOLD_NUGGET)) {
