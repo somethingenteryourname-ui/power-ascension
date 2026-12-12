@@ -352,12 +352,12 @@ public final class AscendantPower {
         for (int k = 0; k < 4; k++) {
             // three spikes rise at an angle from around it, one comes down from above
             double yaw = baseYaw + k * (Math.PI * 2 / 3);
-            double pitch = k == 3 ? Math.toRadians(80) : Math.toRadians(-Fx.rand(25, 45));
+            double pitch = k == 3 ? Math.toRadians(80) : Math.toRadians(-Fx.rand(38, 58));
             // direction the spike travels (from where it appears toward the heart): down for the top one, up-and-in for the others
             Vec3d dir = new Vec3d(Math.cos(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.sin(yaw) * Math.cos(pitch));
-            float len = (float) Fx.rand(3.8, 4.8) * big;
-            float wdt = 1.25f * big;
-            Vec3d end = heart.subtract(dir.multiply(len / 2 - 0.7 * big));
+            float len = (float) Fx.rand(4.6, 5.6) * big;
+            float wdt = 2.7f * big;
+            Vec3d end = heart.subtract(dir.multiply(len / 2 - 1.0 * big));
             Vec3d start = heart.subtract(dir.multiply(len / 2 + 7));
             Quaternionf rot = new Quaternionf().rotationTo(0, 1, 0, (float) dir.x, (float) dir.y, (float) dir.z);
             int delay = k == 3 ? 3 : k;
